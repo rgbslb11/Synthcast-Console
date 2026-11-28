@@ -21,6 +21,8 @@ node scripts/verify-osf-fcs-round1.mjs
 
 The build writes the deployable function, schema, private genesis and static Pages assets under the ignored `out/osf-fcs-round1` directory. Keep `genesis.json` private because it contains simulation seeds. Initialize the schema from `schema.sql`, commit the genesis through `commit_source` at expected version `-1`, and add the separately scoped Chairman grant. Deploy the new function before applying `scheduler.sql`. The release workflow appends the static assets to the verified prior Pages artifact.
 
+The preceding Pages artifact expired. `retained-pages.json` enumerates the complete archive from the successful November 26 publication log. The workflow can restore those paths from the live site only when the preceding run and source commit match the inventory. It checks every retained file against the live site again before creating the new archive.
+
 No approved FCS win probability prior was supplied. The live baseline reports `PREGAME_INPUTS_MISSING` for those games. Detailed statistics, play-by-play, drives and field position continue through overtime. The possession-time statistic uses the regulation game clock.
 
 ## Rollback

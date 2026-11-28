@@ -43,6 +43,7 @@ jobs:
               const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {...context.repo, run_id: run.id});
               if (!jobs.some(j => /publish|deploy/i.test(j.name) && j.conclusion === 'success' && j.steps?.some(s => /deploy-pages/i.test(s.name) && s.conclusion === 'success'))) continue;
               core.setOutput('run', String(run.id));
+              core.setOutput('sha', run.head_sha);
               return;
             }
             throw Error('No successful Pages publication found');
@@ -50,14 +51,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRIOR_RUN: ${{ steps.pages.outputs.run }}
+          PRIOR_SHA: ${{ steps.pages.outputs.sha }}
         run: |
           mkdir -p out/osf-fcs-prior out/osf-fcs-pages
-          gh run download "$PRIOR_RUN" --repo "$GITHUB_REPOSITORY" --name github-pages --dir out/osf-fcs-prior
-          tar -xf out/osf-fcs-prior/artifact.tar -C out/osf-fcs-pages
+          if gh run download "$PRIOR_RUN" --repo "$GITHUB_REPOSITORY" --name github-pages --dir out/osf-fcs-prior; then
+            tar -xf out/osf-fcs-prior/artifact.tar -C out/osf-fcs-pages
+          else
+            node scripts/publish-osf-fcs-round1.mjs restore
+          fi
           node scripts/publish-osf-fcs-round1.mjs prepare
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out/osf-fcs-pages
+          retention-days: 30
   publish:
     needs: prepare
     runs-on: ubuntu-latest
