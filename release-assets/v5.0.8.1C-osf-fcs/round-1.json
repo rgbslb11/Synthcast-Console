@@ -1,0 +1,52 @@
+{
+  "version": "5.0.8.1C",
+  "competition": "2026–27 OSF FCS Playoffs",
+  "round": "Round 1",
+  "date": "2026-11-28",
+  "timeZone": "America/New_York",
+  "ratingsSource": "Post-W13 Final OSF-FPI Ratings",
+  "games": [
+    {
+      "id": "FCS-2026-G0414",
+      "kickoffET": "12:00",
+      "network": "EBCOTT",
+      "away": {"id": "000142", "name": "James Madison", "record": "9–3", "overall": 66.0, "offense": 66.1, "defense": 69.7},
+      "home": {"id": "000187", "name": "New Hampshire", "record": "6–6", "seed": 7, "overall": 47.7, "offense": 40.3, "defense": 54.8}
+    },
+    {
+      "id": "FCS-2026-G0416",
+      "kickoffET": "14:00",
+      "network": "EBCOTT",
+      "away": {"id": "000156", "name": "Tennessee Tech", "record": "9–3", "overall": 60.7, "offense": 57.5, "defense": 65.3},
+      "home": {"id": "000171", "name": "Youngstown State", "record": "11–1", "seed": 5, "overall": 69.4, "offense": 73.6, "defense": 68.1}
+    },
+    {
+      "id": "FCS-2026-G0417",
+      "kickoffET": "15:00",
+      "network": "EBCOTT",
+      "away": {"id": "000143", "name": "Liberty", "record": "10–2", "overall": 65.8, "offense": 65.2, "defense": 69.3},
+      "home": {"id": "000173", "name": "Toledo", "record": "12–0", "seed": 3, "overall": 65.2, "offense": 65.2, "defense": 71.1}
+    },
+    {
+      "id": "FCS-2026-G0419",
+      "kickoffET": "16:00",
+      "network": "EBCOTT",
+      "away": {"id": "000147", "name": "Jacksonville State", "record": "9–3", "overall": 56.5, "offense": 49.4, "defense": 65.9},
+      "home": {"id": "000154", "name": "Mercer", "record": "11–1", "seed": 6, "overall": 64.9, "offense": 56.6, "defense": 74.9}
+    },
+    {
+      "id": "FCS-2026-G0415",
+      "kickoffET": "19:00",
+      "network": "EBCOTT",
+      "away": {"id": "000134", "name": "Lamar", "record": "10–2", "overall": 64.3, "offense": 68.0, "defense": 63.9},
+      "home": {"id": "000149", "name": "North Florida", "record": "11–1", "seed": 4, "overall": 78.4, "offense": 76.0, "defense": 83.5}
+    },
+    {
+      "id": "FCS-2026-G0418",
+      "kickoffET": "22:00",
+      "network": "EBCOTT",
+      "away": {"id": "000133", "name": "Stephen F. Austin", "record": "9–3", "overall": 66.8, "offense": 68.8, "defense": 68.2},
+      "home": {"id": "000127", "name": "Montana State", "record": "9–3", "seed": 8, "overall": 65.2, "offense": 67.1, "defense": 63.1}
+    }
+  ]
+}
