@@ -1,7 +1,7 @@
 name: Publish GameCast 5.0.8.1C OSF-FCS Round 1
 on:
   push:
-    branches: [release/gamecast-v5.0.8.1c-osf-fcs]
+    branches: [release/gamecast-v5.0.8.1c-osf-fcs, fix/osf-fcs-round1-refresh]
     paths:
       - '.github/workflows/publish-gamecast-osf-fcs-round1.yml'
       - 'scripts/*-osf-fcs-round1.mjs'
@@ -15,6 +15,8 @@ permissions:
 concurrency:
   group: gamecast-pages-preserved-publication
   cancel-in-progress: false
+env:
+  OSF_FCS_PREVIEW: ${{ github.ref_name == 'fix/osf-fcs-round1-refresh' && '1' || '0' }}
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -31,6 +33,7 @@ jobs:
       - name: Check OSF-FCS board and Chairman authentication
         run: |
           endpoint=https://xsvdmcipviejxynkdbhq.supabase.co/functions/v1/gamecast-v5-0-8-1c-osf-fcs-r1
+          if [ "$OSF_FCS_PREVIEW" = 1 ]; then endpoint="$endpoint-preview"; fi
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$endpoint?action=board")" = 401
           curl --fail-with-body -sS "$endpoint?action=public_board" | jq -e '.sessionId == "osf-fcs-2026-r1-operating" and (.games | length == 6)'
       - name: Locate latest successful Pages publication
@@ -68,8 +71,8 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     environment:
-      name: gamecast-osf-fcs-round1
-      url: ${{ steps.deploy.outputs.page_url }}v5.0.8.1C/osf-fcs/round-1/
+      name: ${{ github.ref_name == 'fix/osf-fcs-round1-refresh' && 'gamecast-osf-fcs-round1-preview' || 'gamecast-osf-fcs-round1' }}
+      url: ${{ steps.deploy.outputs.page_url }}v5.0.8.1C/osf-fcs/${{ github.ref_name == 'fix/osf-fcs-round1-refresh' && 'round-1-preview' || 'round-1' }}/
     steps:
       - uses: actions/deploy-pages@v4
         id: deploy

@@ -5,7 +5,8 @@ import {pathToFileURL} from 'node:url';
 
 const root = path.resolve(process.argv[2] ?? 'out/osf-fcs-round1');
 const load = file => import(pathToFileURL(path.join(root, 'edge', file)).href);
-const {games, session, engineVersion} = JSON.parse(await readFile(path.join(root, 'genesis.json'), 'utf8'));
+const {games, session, engineVersion, route} = JSON.parse(await readFile(path.join(root, 'genesis.json'), 'utf8'));
+const {boardLabel, boardConnection, validateBoard} = await import(pathToFileURL(path.join(root, 'pages', route, 'board-refresh.mjs')).href);
 const engine = await load('runtime/engine.mjs');
 const {createEngineOperations} = await load('src/engine-operations.mjs');
 const {buildProjection, requireScope} = await load('delivery/projection.mjs');
@@ -27,6 +28,17 @@ const asTuple = game => [game.id.slice(-4), game.kickoffZulu.slice(11, 16), game
 assert.deepEqual(games.map(asTuple), approved);
 assert.deepEqual(games.map(game => game.kickoffZulu.slice(8, 10)), kickoffDates);
 assert.ok(games.every(game => game.powerReady && game.lifecycle === 'UNLAUNCHED' && game.network === 'EBCOTT' && game.canonicalWeek === 'Round 1'));
+const board = {sessionId:session, stateVersion:2, games, committedAt:'2026-11-28T17:00:00.000Z'};
+assert.doesNotThrow(() => validateBoard(board, session, 2));
+assert.throws(() => validateBoard(board, session, 3), /BOARD_REVISION_REVERSED/);
+assert.throws(() => validateBoard({...board, committedAt:null}, session, 2), /BOARD_CONTRACT_MISMATCH/);
+assert.match(boardConnection(board, Date.parse(board.committedAt) + 24000), /^Connected/);
+const airing = {...games[0], lifecycle:'ACTIVE', activity:'BREAK', period:'3', clockSeconds:120};
+assert.match(boardConnection({...board, games:[airing]}, Date.parse(board.committedAt) + 24000), /^Stale/);
+const format = (game) => boardLabel(game, period=>period, seconds=>seconds + 's');
+assert.equal(format(airing), 'BREAK · 3 120s');
+assert.equal(format({...airing, activity:'OT', period:'2OT', clockSeconds:0}), '2OT');
+assert.equal(format({...airing, lifecycle:'LOCKED', activity:'FINAL'}), 'FINAL');
 assert.throws(() => requireScope(session, 'G0721'));
 assert.throws(() => requireScope('w14v510-production', games[0].id));
 

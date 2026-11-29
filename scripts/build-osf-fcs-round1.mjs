@@ -7,14 +7,16 @@ const source = 'release-assets/v5.1.0-week14/backend';
 const release = 'release-assets/v5.0.8.1C-osf-fcs';
 const output = path.resolve(process.argv[2] ?? 'out/osf-fcs-round1');
 const edge = path.join(output, 'edge');
-const route = 'v5.0.8.1C/osf-fcs/round-1';
+const preview = process.env.OSF_FCS_PREVIEW === '1';
+const route = 'v5.0.8.1C/osf-fcs/' + (preview ? 'round-1-preview' : 'round-1');
 const ui = path.join(output, 'pages', route);
 const session = 'osf-fcs-2026-r1-operating';
 const schema = 'osf_fcs_2026_r1';
-const slug = 'gamecast-v5-0-8-1c-osf-fcs-r1';
+const slug = 'gamecast-v5-0-8-1c-osf-fcs-r1' + (preview ? '-preview' : '');
 const engineVersion = 'GC-OSF-FCS-2026-R1-V5.0.8.1C';
 const gamePattern = 'FCS-2026-G041[4-9]';
 const slate = JSON.parse(await readFile(`${release}/round-1.json`, 'utf8'));
+const pregame = JSON.parse(await readFile(`${release}/pregame-reference.json`, 'utf8'));
 const teams = slate.games.flatMap(game => [game.away, game.home]);
 
 assert.equal(slate.games.length, 6);
@@ -22,11 +24,16 @@ assert.equal(new Set(slate.games.map(game => game.id)).size, 6);
 assert.equal(new Set(teams.map(team => team.id)).size, 12);
 assert.equal(new Set(teams.map(team => team.name)).size, 12);
 assert.equal(new Set(slate.games.map(game => game.home.seed)).size, 6);
+assert.equal(pregame.homeFieldElo, 55);
+assert.equal(Object.keys(pregame.games).length, slate.games.length);
 for (const game of slate.games) {
   assert.match(game.id, new RegExp(`^${gamePattern}$`));
   assert.equal(game.network, 'EBCOTT');
   assert.match(game.kickoffET, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
   assert.ok(game.home.seed >= 3 && game.home.seed <= 8);
+  const prior = pregame.games[game.id];
+  assert.ok(prior && [game.away.name, game.home.name].includes(prior.favorite));
+  assert.ok(Number.isFinite(prior.percent) && prior.percent >= 50 && prior.percent <= 100);
 }
 for (const team of teams) {
   assert.match(team.id, /^\d{6}$/);
@@ -70,17 +77,22 @@ for (const file of await files(edge)) {
   if (!edgeChanges.has(relative)) continue;
   let contents = namespace(await readFile(file, 'utf8'));
   if (relative === 'index.ts') {
+    contents = `import {boardQuery} from './board-query.mjs';\n${contents}`;
     contents = requiredReplace(contents, '^G\\d{4}$', `^${gamePattern}$`);
     contents = requiredReplace(contents, "isWorker=action==='tick';", "isWorker=action==='tick',isPublic=action==='public_board';");
     contents = requiredReplace(contents, 'if(!isWorker){\n  const token', 'if(!isWorker&&!isPublic){\n  const token');
     contents = requiredReplace(contents, "}else if(!/^[a-f0-9]{64}$/.test(req.headers.get('x-gamecast-worker')??''))", "}else if(isWorker&&!/^[a-f0-9]{64}$/.test(req.headers.get('x-gamecast-worker')??''))");
     contents = requiredReplace(contents, '}else{\n   const allowed=', '}else if(!isPublic){\n   const allowed=');
-    contents = requiredReplace(contents, "if(action==='board'){", `if(isPublic){
-   const games=source.games.map(g=>({id:g.id,away:g.away.name,home:g.home.name,awayRecord:g.away.record,homeRecord:g.home.record,homeSeed:g.homeSeed,network:g.network,kickoffZulu:g.kickoffZulu,lifecycle:g.lifecycle,activity:g.activity,score:[engine.total(g,0),engine.total(g,1)],clockSeconds:g.scoreboardSeconds,period:g.activePeriod}));
-   return answer({sessionId:session,stateVersion:version,masterZulu:clock(),committedAt:source.committedAt,games});
+    const oldBoard = /  if\(action==='board'\)\{\n[^]*?\n  \}\n/;
+    assert.match(contents, oldBoard);
+    contents = contents.replace(oldBoard, '');
+    contents = requiredReplace(contents, '  const version=await revision(), source=await load(session,version);', `  if(isPublic||action==='board'){
+   const board=await one(boardQuery,[session,isPublic]);
+   if(board?.engine_version!==engine.ENGINE_VERSION||board.games?.length!==6)return answer({error:'OSF_FCS_SOURCE_UNAVAILABLE'},503);
+   return answer({sessionId:session,stateVersion:Number(board.state_version),masterZulu:clock(),committedAt:new Date(board.committed_at).toISOString(),games:board.games});
   }
-  if(action==='board'){`);
-    contents = requiredReplace(contents, "home:g.home.name,network:g.network", "home:g.home.name,awayRecord:g.away.record,homeRecord:g.home.record,homeSeed:g.homeSeed,network:g.network");
+  const version=await revision(), source=await load(session,version);`);
+    if (preview) contents = requiredReplace(contents, " let actor='';", " if(req.method!=='GET')return answer({error:'PREVIEW_READ_ONLY'},405);\n let actor='';");
     contents = requiredReplace(contents, "'W14_REQUEST'", "'OSF_FCS_R1_REQUEST'");
   }
   if (relative === 'runtime/engine.mjs') {
@@ -132,6 +144,7 @@ for (const file of await files(edge)) {
   await writeFile(file, contents);
 }
 await cp(`${release}/overtime-reporting.mjs`, path.join(edge, 'reporting/overtime.mjs'));
+await cp(`${release}/board-query.mjs`, path.join(edge, 'board-query.mjs'));
 
 const power = Object.fromEntries(teams.map(({name, overall, offense, defense}) => [name, {overall, offense, defense}]));
 await writeFile(path.join(edge, 'runtime/power.mjs'), `export const POWER_SOURCE_VERSION = ${JSON.stringify(slate.ratingsSource)};\nexport const TEAM_POWER = ${JSON.stringify(power, null, 2)};\n`);
@@ -157,6 +170,7 @@ assert.ok(games.every(game => game.powerReady && game.lifecycle === 'UNLAUNCHED'
 await writeFile(path.join(output, 'genesis.json'), `${JSON.stringify({session, schema, slug, route, engineVersion, games}, null, 2)}\n`, {mode: 0o600});
 
 const staticSource = 'public/v5.1.0';
+await cp(`${release}/board-refresh.mjs`, path.join(ui, 'board-refresh.mjs'));
 for (const name of ['auth.mjs', 'review.css', 'detail-view.css', 'desktop-product.css', 'synthcast-s.png']) {
   await cp(`${staticSource}/review/${name}`, path.join(ui, name));
 }
@@ -181,16 +195,43 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = requiredReplace(contents, "const selected=()=>new URLSearchParams", "const selected=()=>publicView?null:new URLSearchParams");
     contents = requiredReplace(contents, "const name=t=>s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';", "const name=t=>{const team=s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';return t===1&&g.homeSeed?`(${g.homeSeed}) ${team}`:team;};");
     contents = requiredReplace(contents, "?.record??'Record unavailable'", "?.record??g[t?'homeRecord':'awayRecord']??'Record unavailable'");
-    contents = requiredReplace(contents, "if(!d)return state.errors.get(g.id)??g.activity??g.lifecycle??'LOADING';", "if(!d){if(publicView&&g.lifecycle==='ACTIVE'&&g.activity==='LIVE')return `${period(g.period)} ${clock(g.clockSeconds)}`;return state.errors.get(g.id)??(g.lifecycle==='FINAL_PENDING'?'FINAL · NOT ACCEPTED':g.activity)??g.lifecycle??'LOADING';}");
+    const oldLabel = /function statusLabel\(g,d\)\{[^\n]*\}/;
+    assert.match(contents, oldLabel);
+    contents = contents.replace(oldLabel, "function statusLabel(g,d){return d?.availability.status==='BLOCKED'?'':boardLabel(g,period,clock);}");
+    contents = requiredReplace(contents, "st?.[t]?.totalPoints??g.score?.[t]", "g.score?.[t]??st?.[t]?.totalPoints");
     contents = requiredReplace(contents, "${denied?'<span class=\"stats-unavailable\"", "${publicView?'':denied?'<span class=\"stats-unavailable\"");
-    contents = requiredReplace(contents, "if(state.mode==='live'&&(!state.token", "if(!publicView&&state.mode==='live'&&(!state.token");
-    contents = requiredReplace(contents, "request('board',{signal:controller.signal})", "request(publicView?'public_board':'board',{signal:controller.signal})");
-    contents = requiredReplace(contents, 'state.games=board.games;state.masterZulu=board.masterZulu;', 'state.games=board.games;state.masterZulu=board.masterZulu;state.boardCommittedAt=board.committedAt;');
-    contents = requiredReplace(contents, "sourceTimes.at(-1)??'Unavailable'", "sourceTimes.at(-1)??state.boardCommittedAt??'Unavailable'");
+    contents = requiredReplace(contents, "const sourceTimes=[...state.data.values()].map(d=>d.generatedAt).filter(t=>Number.isFinite(Date.parse(t))).sort();", '');
+    contents = requiredReplace(contents, "sourceTimes.at(-1)??'Unavailable'", "state.boardCommittedAt??'Unavailable'");
+    const refresh = await readFile(`${release}/refresh-app.js`, 'utf8');
+    const oldRefresh = /async function refresh\(\)\{[^]*?(?=function resetConnection\()/;
+    assert.match(contents, oldRefresh);
+    contents = contents.replace(oldRefresh, () => refresh + '\n');
+    contents = `import {boardLabel,boardConnection,validateBoard} from './board-refresh.mjs';\nconst pregameReference=${JSON.stringify(pregame.games)};\n${contents}`;
+    contents = requiredReplace(contents, 'function resetConnection(){controller?.abort();', 'function resetConnection(){controller?.abort();detailRequest?.abort();state.stateVersion=undefined;state.boardCommittedAt=null;');
+    contents = requiredReplace(contents, 'renderDetail();$(\`#tab-', 'renderDetail();void refreshDetail();$(\`#tab-');
+    contents = requiredReplace(contents, 'const prior=wp?.status', "const reference=pregameReference[id];\n const referenceLine=reference?'<p>Approved pregame reference · '+esc(reference.favorite)+' '+reference.percent.toFixed(1)+'% · HFA 55 Elo</p>':'';\n const prior=wp?.status");
+    contents = requiredReplace(contents, '</h3>\'+prior+options.map', '</h3>\'+referenceLine+prior+options.map');
+    if (preview) {
+      const commandControls = /function renderControls\(id\)\{[^]*?(?=document.addEventListener\('click',async)/;
+      assert.match(contents, commandControls);
+      contents = contents.replace(commandControls, () => `function renderControls(id){
+ const p=pregameReference[id];
+ if(!gameById(id)||!state.token)return;
+ const reference=p?' · Approved pregame reference · '+esc(p.favorite)+' '+p.percent.toFixed(1)+'% · HFA 55 Elo':'';
+ $('#detail-content').insertAdjacentHTML('afterbegin','<p class="notice">Read-only preview'+reference+'</p>');
+}
+`);
+    }
     contents = requiredReplace(contents, "state.connection='Sign in to OSF-FCS Round 1';\n$('#settings').hidden=false;render();", "state.connection=publicView?'Connecting to scoreboard':'Sign in to OSF-FCS Round 1';\n$('#settings').hidden=publicView;\n$('#settings-toggle').hidden=publicView;\nrender();\nif(publicView)queueMicrotask(refresh);");
     contents = requiredReplace(contents, 'state.token&&!document.hidden', '(publicView||state.token)&&!document.hidden');
+    contents = requiredReplace(contents, '},5000);', "},5000);\ndocument.addEventListener('visibilitychange',()=>{if(!document.hidden&&(publicView||state.token))void refresh();});");
     contents = requiredReplace(contents, "headers:{Authorization:'Bearer '+state.token,", "headers:{...(publicView?{}:{Authorization:'Bearer '+state.token}),");
     contents = requiredReplace(contents, "document.title=id?", "document.title=publicView?'Synthcast Scoreboard | 5.0.8.1C OSF-FCS Round 1':id?");
+  }
+  if (name === 'model.mjs') {
+    contents = requiredReplace(contents, 'signal,onReset=()=>{}})', 'signal,includeHistory=true,onReset=()=>{}})');
+    contents = requiredReplace(contents, "limit:'100'", "limit:includeHistory?'100':'1'");
+    contents = requiredReplace(contents, 'if(!available(d))return d;', 'if(!available(d)||!includeHistory)return d;');
   }
   if (name === 'index.html') {
     await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));

@@ -1,0 +1,11 @@
+{
+  "homeFieldElo": 55,
+  "games": {
+    "FCS-2026-G0414": {"favorite": "James Madison", "percent": 50.1},
+    "FCS-2026-G0416": {"favorite": "Youngstown State", "percent": 61.9},
+    "FCS-2026-G0417": {"favorite": "Toledo", "percent": 61.5},
+    "FCS-2026-G0419": {"favorite": "Mercer", "percent": 62.1},
+    "FCS-2026-G0415": {"favorite": "North Florida", "percent": 60.5},
+    "FCS-2026-G0418": {"favorite": "Montana State", "percent": 57.4}
+  }
+}
