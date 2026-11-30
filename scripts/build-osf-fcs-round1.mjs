@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {cp, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -5,39 +6,51 @@ import {pathToFileURL} from 'node:url';
 
 const source = 'release-assets/v5.1.0-week14/backend';
 const release = 'release-assets/v5.0.8.1C-osf-fcs';
-const output = path.resolve(process.argv[2] ?? 'out/osf-fcs-round1');
+const round = Number(process.env.OSF_FCS_ROUND ?? 1);
+assert.ok([1, 2].includes(round));
+const round2 = round === 2;
+const gameCount = round2 ? 4 : 6;
+const candidate = '0b86c0ef6a34a8f71e9469f16ce4d56e999e0538';
+const runtime509 = file => execFileSync('git', [
+  'show', candidate + ':release-assets/v5.0.9/backend/runtime/' + file,
+], {encoding: 'utf8'});
+const output = path.resolve(process.argv[2] ?? `out/osf-fcs-round${round}`);
 const edge = path.join(output, 'edge');
 const preview = process.env.OSF_FCS_PREVIEW === '1';
-const route = 'v5.0.8.1C/osf-fcs/' + (preview ? 'round-1-preview' : 'round-1');
+const route = `v5.0.8.1C/osf-fcs/round-${round}` + (preview ? '-preview' : '');
 const ui = path.join(output, 'pages', route);
-const session = 'osf-fcs-2026-r1-operating';
-const schema = 'osf_fcs_2026_r1';
-const slug = 'gamecast-v5-0-8-1c-osf-fcs-r1' + (preview ? '-preview' : '');
-const engineVersion = 'GC-OSF-FCS-2026-R1-V5.0.8.1C';
-const gamePattern = 'FCS-2026-G041[4-9]';
-const slate = JSON.parse(await readFile(`${release}/round-1.json`, 'utf8'));
-const pregame = JSON.parse(await readFile(`${release}/pregame-reference.json`, 'utf8'));
+const sessionPrefix = `osf-fcs-2026-r${round}-`;
+const session = sessionPrefix + (round2 && preview ? 'preview' : 'operating');
+const schema = `osf_fcs_2026_r${round}` + (round2 && preview ? '_preview' : '');
+const slug = `gamecast-v5-0-8-1c-osf-fcs-r${round}` + (preview ? '-preview' : '');
+const engineVersion = round2 ? 'GC-OSF-FCS-2026-R2-V5.0.9' : 'GC-OSF-FCS-2026-R1-V5.0.8.1C';
+const gamePattern = round2 ? 'FCS-2026-G042[0-3]' : 'FCS-2026-G041[4-9]';
+const slate = JSON.parse(await readFile(`${release}/round-${round}.json`, 'utf8'));
+const pregame = round2 ? {
+  homeFieldElo: slate.homeFieldElo,
+  games: Object.fromEntries(slate.games.map(game => [game.id, {favorite:game.home.name, percent:game.pregamePercent}])),
+} : JSON.parse(await readFile(`${release}/pregame-reference.json`, 'utf8'));
 const teams = slate.games.flatMap(game => [game.away, game.home]);
 
-assert.equal(slate.games.length, 6);
-assert.equal(new Set(slate.games.map(game => game.id)).size, 6);
-assert.equal(new Set(teams.map(team => team.id)).size, 12);
-assert.equal(new Set(teams.map(team => team.name)).size, 12);
-assert.equal(new Set(slate.games.map(game => game.home.seed)).size, 6);
+assert.equal(slate.games.length, gameCount);
+assert.equal(new Set(slate.games.map(game => game.id)).size, gameCount);
+assert.equal(new Set(teams.map(team => team.id)).size, gameCount * 2);
+assert.equal(new Set(teams.map(team => team.name)).size, gameCount * 2);
+assert.equal(new Set(slate.games.map(game => game.home.seed)).size, gameCount);
 assert.equal(pregame.homeFieldElo, 55);
 assert.equal(Object.keys(pregame.games).length, slate.games.length);
 for (const game of slate.games) {
   assert.match(game.id, new RegExp(`^${gamePattern}$`));
-  assert.equal(game.network, 'EBCOTT');
+  assert.equal(game.network, round2 ? 'SEN' : 'EBCOTT');
   assert.match(game.kickoffET, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
-  assert.ok(game.home.seed >= 3 && game.home.seed <= 8);
+  assert.ok(game.home.seed >= (round2 ? 1 : 3) && game.home.seed <= (round2 ? 4 : 8));
   const prior = pregame.games[game.id];
   assert.ok(prior && [game.away.name, game.home.name].includes(prior.favorite));
   assert.ok(Number.isFinite(prior.percent) && prior.percent >= 50 && prior.percent <= 100);
 }
 for (const team of teams) {
   assert.match(team.id, /^\d{6}$/);
-  assert.match(team.record, /^\d+–\d+$/);
+  if (!round2 || team.record !== null) assert.match(team.record, /^\d+–\d+$/);
   for (const key of ['overall', 'offense', 'defense']) assert.ok(Number.isFinite(team[key]) && team[key] >= 0 && team[key] <= 100);
 }
 
@@ -52,7 +65,7 @@ async function files(directory) {
 function namespace(contents) {
   return contents.replaceAll('gamecast_v510_w14', schema)
     .replaceAll('w14v510-production', session)
-    .replaceAll('w14v510-', 'osf-fcs-2026-r1-')
+    .replaceAll('w14v510-', sessionPrefix)
     .replaceAll('gamecast-v5-1-week14', slug)
     .replaceAll('^G[0-9]{4}$', `^${gamePattern}$`)
     .replaceAll('WEEK14_SOURCE_UNAVAILABLE', 'OSF_FCS_SOURCE_UNAVAILABLE')
@@ -75,7 +88,9 @@ const edgeChanges = new Set([
 for (const file of await files(edge)) {
   const relative = path.relative(edge, file);
   if (!edgeChanges.has(relative)) continue;
-  let contents = namespace(await readFile(file, 'utf8'));
+  let contents = namespace(round2 && relative === 'runtime/engine.mjs'
+    ? runtime509('engine.mjs').replaceAll('../../../week14/backend/runtime/', './').replaceAll('../../../week14/backend/src/', '../src/')
+    : await readFile(file, 'utf8'));
   if (relative === 'index.ts') {
     contents = `import {boardQuery} from './board-query.mjs';\n${contents}`;
     contents = requiredReplace(contents, '^G\\d{4}$', `^${gamePattern}$`);
@@ -88,16 +103,17 @@ for (const file of await files(edge)) {
     contents = contents.replace(oldBoard, '');
     contents = requiredReplace(contents, '  const version=await revision(), source=await load(session,version);', `  if(isPublic||action==='board'){
    const board=await one(boardQuery,[session,isPublic]);
-   if(board?.engine_version!==engine.ENGINE_VERSION||board.games?.length!==6)return answer({error:'OSF_FCS_SOURCE_UNAVAILABLE'},503);
+   if(board?.engine_version!==engine.ENGINE_VERSION||board.games?.length!==${gameCount})return answer({error:'OSF_FCS_SOURCE_UNAVAILABLE'},503);
    return answer({sessionId:session,stateVersion:Number(board.state_version),masterZulu:clock(),committedAt:new Date(board.committed_at).toISOString(),games:board.games});
   }
   const version=await revision(), source=await load(session,version);`);
     if (preview) contents = requiredReplace(contents, " let actor='';", " if(req.method!=='GET')return answer({error:'PREVIEW_READ_ONLY'},405);\n let actor='';");
+    if (round2) contents = requiredReplace(contents, "'launch','quarter_length',", "'launch',");
     contents = requiredReplace(contents, "'W14_REQUEST'", "'OSF_FCS_R1_REQUEST'");
   }
   if (relative === 'runtime/engine.mjs') {
-    contents = requiredReplace(contents, '"GC-W14-OT-RC1"', JSON.stringify(engineVersion));
-    contents = requiredReplace(contents, '"W14-CHAIRMAN-RATINGS121"', JSON.stringify(slate.ratingsSource));
+    contents = requiredReplace(contents, round2 ? '"GC-CCG-V5.0.9-RC1"' : '"GC-W14-OT-RC1"', JSON.stringify(engineVersion));
+    contents = requiredReplace(contents, round2 ? '"CCG-SLATE-PENDING"' : '"W14-CHAIRMAN-RATINGS121"', JSON.stringify(slate.ratingsSource));
     contents = requiredReplace(contents, 'away: { name: s.away, record: "" }, home: { name: s.home, record: "" }', 'away: { name: s.away, record: s.awayRecord }, home: { name: s.home, record: s.homeRecord }');
   }
   if (relative === 'delivery/projection.mjs') {
@@ -105,7 +121,8 @@ for (const file of await files(edge)) {
   }
   if (relative === 'reporting/normalize.mjs') {
     contents = `import {isOvertime,isOvertimeTimeout,overtimeSnap} from './overtime.mjs';\n${contents}`;
-    contents = requiredReplace(contents, "if(!h.preSnap&&!h.adjudicated){", "if(!h.preSnap&&!h.adjudicated){\n   if(isOvertimeTimeout(h))continue;");
+    contents = requiredReplace(contents, "if(!h.preSnap&&!h.adjudicated){", "if(!h.preSnap&&!h.adjudicated){\n   if(isOvertimeTimeout(h))continue;"
+      + (round2 ? "\n   if(['COMMERCIAL_TIMEOUT','TEAM_TIMEOUT'].includes(h.ruling)&&validPeriod(h.period)&&finite(h.gl)&&finite(h.duration))continue;" : ''));
     contents = requiredReplace(contents, '[0,2,3,6,7,8].includes(h.points)', '([0,2,3,6,7,8].includes(h.points)||h.points===1&&isOvertime(h.period))');
     contents = requiredReplace(contents, "if(!['1','2','3','4'].includes(String(h.period)))throw Error('OVERTIME_SNAP_UNSUPPORTED');", 'const overtime=overtimeSnap(h);');
     contents = requiredReplace(contents, "if(h.ruling!=null&&", "if(!overtime&&h.ruling!=null&&");
@@ -144,14 +161,23 @@ for (const file of await files(edge)) {
   await writeFile(file, contents);
 }
 await cp(`${release}/overtime-reporting.mjs`, path.join(edge, 'reporting/overtime.mjs'));
-await cp(`${release}/board-query.mjs`, path.join(edge, 'board-query.mjs'));
+if (round2) await writeFile(path.join(edge, 'runtime/game-timing.mjs'), runtime509('game-timing.mjs'));
+await writeFile(path.join(edge, 'board-query.mjs'),
+  (await readFile(`${release}/board-query.mjs`, 'utf8')).replaceAll('osf_fcs_2026_r1', schema)
+    .replace("'homeSeed', g->'homeSeed'", "'homeSeed', g->'homeSeed', 'awaySeed', g->'awaySeed'"));
 
 const power = Object.fromEntries(teams.map(({name, overall, offense, defense}) => [name, {overall, offense, defense}]));
 await writeFile(path.join(edge, 'runtime/power.mjs'), `export const POWER_SOURCE_VERSION = ${JSON.stringify(slate.ratingsSource)};\nexport const TEAM_POWER = ${JSON.stringify(power, null, 2)};\n`);
 
 let sql = namespace(await readFile(`${source}/schema.sql`, 'utf8'));
-sql = requiredReplace(sql, 'jsonb_array_length(p_games) <>57', 'jsonb_array_length(p_games) <>6');
+sql = requiredReplace(sql, 'jsonb_array_length(p_games) <>57', `jsonb_array_length(p_games) <>${gameCount}`);
 await writeFile(path.join(output, 'schema.sql'), sql);
+if (round2 && !preview) {
+  const scheduler = (await readFile(`${release}/scheduler.sql`, 'utf8'))
+    .replaceAll('osf_fcs_2026_r1', schema).replaceAll('osf-fcs-2026-r1', 'osf-fcs-2026-r2')
+    .replaceAll('gamecast-v5-0-8-1c-osf-fcs-r1', slug).replaceAll('Round 1', 'Round 2');
+  await writeFile(path.join(output, 'scheduler.sql'), scheduler);
+}
 
 const engine = await import(pathToFileURL(path.join(edge, 'runtime/engine.mjs')).href);
 const eastern = new Intl.DateTimeFormat('en-CA', {timeZone: slate.timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit'});
@@ -162,7 +188,8 @@ const games = slate.games.map(({id, kickoffET, network, away, home}) => {
   return engine.initialGame({
     id, sessionId: session, date: slate.date, kickoffET, kickoffZulu, network,
     canonicalWeek: slate.round, competition: slate.competition, venueDesignation: 'HOME', neutral: false,
-    away: away.name, awayCode: away.id, awayRecord: away.record,
+    away: away.name, awayCode: away.id, awayRecord: away.record, awaySeed: away.seed ?? null,
+    ...(round2 ? {gameType:'PLAYOFF', launchMode:'MANUAL', homeFieldElo:pregame.homeFieldElo} : {}),
     home: home.name, homeCode: home.id, homeRecord: home.record, homeSeed: home.seed,
   });
 });
@@ -170,7 +197,8 @@ assert.ok(games.every(game => game.powerReady && game.lifecycle === 'UNLAUNCHED'
 await writeFile(path.join(output, 'genesis.json'), `${JSON.stringify({session, schema, slug, route, engineVersion, games}, null, 2)}\n`, {mode: 0o600});
 
 const staticSource = 'public/v5.1.0';
-await cp(`${release}/board-refresh.mjs`, path.join(ui, 'board-refresh.mjs'));
+await writeFile(path.join(ui, 'board-refresh.mjs'), (await readFile(`${release}/board-refresh.mjs`, 'utf8'))
+  .replace('board.games.length !== 6', `board.games.length !== ${gameCount}`).replace('Round 1', slate.round));
 for (const name of ['auth.mjs', 'review.css', 'detail-view.css', 'desktop-product.css', 'synthcast-s.png']) {
   await cp(`${staticSource}/review/${name}`, path.join(ui, name));
 }
@@ -193,7 +221,7 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = requiredReplace(contents, 'Snaps, yards and efficiency cover regulation only; score includes overtime.', 'Snaps, yards, efficiency and scoring include overtime. Time of possession uses the regulation game clock.');
     contents = requiredReplace(contents, "const $=s=>", "const publicView=document.body.hasAttribute('data-public-scoreboard');\nconst storageKey=publicView?'gamecast-osf-fcs-round1-public':'gamecast-osf-fcs-round1';\nconst $=s=>");
     contents = requiredReplace(contents, "const selected=()=>new URLSearchParams", "const selected=()=>publicView?null:new URLSearchParams");
-    contents = requiredReplace(contents, "const name=t=>s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';", "const name=t=>{const team=s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';return t===1&&g.homeSeed?`(${g.homeSeed}) ${team}`:team;};");
+    contents = requiredReplace(contents, "const name=t=>s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';", "const name=t=>{const team=s?teamName(s,t):g[t===0?'away':'home']??'Team unavailable';const seed=t===0?g.awaySeed:g.homeSeed;return seed?`(${seed}) ${team}`:team;};");
     contents = requiredReplace(contents, "?.record??'Record unavailable'", "?.record??g[t?'homeRecord':'awayRecord']??'Record unavailable'");
     const oldLabel = /function statusLabel\(g,d\)\{[^\n]*\}/;
     assert.match(contents, oldLabel);
@@ -233,10 +261,22 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = requiredReplace(contents, "limit:'100'", "limit:includeHistory?'100':'1'");
     contents = requiredReplace(contents, 'if(!available(d))return d;', 'if(!available(d)||!includeHistory)return d;');
   }
+  if (name === 'app.mjs' && round2) {
+    if (!preview) contents = requiredReplace(contents, "[['launch','Launch'],['quarter_length','Quarter length']]", "[['launch','Launch']]");
+    contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1 · 6 GAMES', 'ROUND 2 · 4 GAMES')
+      .replaceAll('ROUND 1', 'ROUND 2').replaceAll('gamecast-osf-fcs-round1', 'gamecast-osf-fcs-round2');
+  }
   if (name === 'index.html') {
-    await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
+    if (round2) contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1', 'ROUND 2');
+    if (round2 || process.env.OSF_FCS_ROUND_NAV === '1') {
+      const other = round2 ? 1 : 2;
+      const otherDirectory = `../round-${other}${preview ? '-preview' : ''}/`;
+      const nav = suffix => `<nav class="surface-nav" aria-label="Playoff rounds"><a class="button" href="./${suffix}" aria-current="page">Round ${round}</a><a class="button" href="${otherDirectory}${suffix}">Round ${other}</a></nav>`;
+      await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<main ', nav('scoreboard.html') + '<main ').replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
+      contents = contents.replace('<main ', nav('') + '<main ');
+    } else await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
   }
   await writeFile(path.join(ui, name), contents);
 }
 
-console.log(`Built ${slate.version} OSF-FCS Round 1 with ${games.length} games and ${teams.length} rated teams.`);
+console.log(`Built ${slate.version} OSF-FCS ${slate.round} with ${games.length} games and ${teams.length} rated teams.`);

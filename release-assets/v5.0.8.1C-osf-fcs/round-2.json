@@ -1,0 +1,43 @@
+{
+  "version": "5.0.8.1C",
+  "competition": "2026–27 OSF FCS Playoffs",
+  "round": "Round 2",
+  "date": "2026-12-05",
+  "timeZone": "America/New_York",
+  "ratingsSource": "Chairman-supplied OSF-FCS Round 2 ratings",
+  "homeFieldElo": 55,
+  "games": [
+    {
+      "id": "FCS-2026-G0422",
+      "kickoffET": "12:00",
+      "network": "SEN",
+      "away": {"id":"000133","name":"Stephen F. Austin","record":"10–3","overall":68.4,"offense":68.9,"defense":68.5},
+      "home": {"id":"000173","name":"Toledo","record":"13–0","seed":3,"overall":70.3,"offense":66.1,"defense":71.6},
+      "pregamePercent": 62.4
+    },
+    {
+      "id": "FCS-2026-G0423",
+      "kickoffET": "15:30",
+      "network": "SEN",
+      "away": {"id":"000147","name":"Jacksonville State","record":"10–3","overall":59.3,"offense":49.3,"defense":66.4},
+      "home": {"id":"000132","name":"Tarleton State","record":null,"seed":2,"overall":71.8,"offense":69.7,"defense":71.8},
+      "pregamePercent": 74.0
+    },
+    {
+      "id": "FCS-2026-G0421",
+      "kickoffET": "20:00",
+      "network": "SEN",
+      "away": {"id":"000171","name":"Youngstown State","record":"12–1","seed":5,"overall":71.2,"offense":73.4,"defense":68.8},
+      "home": {"id":"000149","name":"North Florida","record":"12–1","seed":4,"overall":78.6,"offense":75.4,"defense":84.1},
+      "pregamePercent": 68.9
+    },
+    {
+      "id": "FCS-2026-G0420",
+      "kickoffET": "22:00",
+      "network": "SEN",
+      "away": {"id":"000142","name":"James Madison","record":"10–3","overall":68.8,"offense":66.7,"defense":70.2},
+      "home": {"id":"000129","name":"South Dakota State","record":null,"seed":1,"overall":77.8,"offense":80.0,"defense":80.0},
+      "pregamePercent": 70.4
+    }
+  ]
+}
