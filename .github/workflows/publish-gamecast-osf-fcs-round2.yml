@@ -1,0 +1,100 @@
+name: Publish OSF-FCS Round 2
+on:
+  push:
+    branches: [release/gamecast-osf-fcs-round2-v509]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: gamecast-pages-preserved-publication
+  cancel-in-progress: false
+env:
+  OSF_FCS_PREVIEW: '0'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build both playoff round routes
+        run: |
+          OSF_FCS_ROUND_NAV=1 node scripts/build-osf-fcs-round1.mjs
+          git fetch --depth=1 https://github.com/rgbslb11/Synthcast-Console.git 0b86c0ef6a34a8f71e9469f16ce4d56e999e0538
+          OSF_FCS_ROUND=2 node scripts/build-osf-fcs-round1.mjs
+      - run: node scripts/verify-osf-fcs-round1.mjs
+      - run: node scripts/verify-osf-fcs-round2.mjs
+      - name: Limit the Round 1 overlay to the navigation pages
+        run: find out/osf-fcs-round1/pages -type f ! -name index.html ! -name scoreboard.html -delete
+      - name: Check OSF-FCS board and Chairman authentication
+        run: |
+          endpoint=https://xsvdmcipviejxynkdbhq.supabase.co/functions/v1/gamecast-v5-0-8-1c-osf-fcs-r2
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$endpoint?action=board")" = 401
+          curl --fail-with-body -sS "$endpoint?action=public_board" | jq -e '.sessionId == "osf-fcs-2026-r2-operating" and (.games | length == 4)'
+      - name: Locate latest successful Pages publication
+        id: pages
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {...context.repo, per_page: 100});
+            for (const run of runs.filter(r => r.status === 'completed' && /publish|deploy/i.test(r.name)).sort((a,b) => b.id-a.id)) {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {...context.repo, run_id: run.id});
+              if (!jobs.some(j => /publish|deploy/i.test(j.name) && j.conclusion === 'success' && j.steps?.some(s => /deploy-pages/i.test(s.name) && s.conclusion === 'success'))) continue;
+              core.setOutput('run', String(run.id));
+              core.setOutput('sha', run.head_sha);
+              return;
+            }
+            throw Error('No successful Pages publication found');
+      - name: Retrieve prior Pages bundle and add only the OSF-FCS route
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN: ${{ steps.pages.outputs.run }}
+          PRIOR_SHA: ${{ steps.pages.outputs.sha }}
+        run: |
+          mkdir -p out/osf-fcs-prior out/osf-fcs-pages
+          if gh run download "$PRIOR_RUN" --repo "$GITHUB_REPOSITORY" --name github-pages --dir out/osf-fcs-prior; then
+            tar -xf out/osf-fcs-prior/artifact.tar -C out/osf-fcs-pages
+          else
+            node scripts/publish-osf-fcs-round1.mjs restore
+          fi
+          node scripts/publish-osf-fcs-round1.mjs prepare out/osf-fcs-round1 out/osf-fcs-round2
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out/osf-fcs-pages
+          retention-days: 30
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: gamecast-osf-fcs-round2
+      url: ${{ steps.deploy.outputs.page_url }}v5.0.8.1C/osf-fcs/round-2/
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build both playoff round routes
+        run: |
+          OSF_FCS_ROUND_NAV=1 node scripts/build-osf-fcs-round1.mjs
+          git fetch --depth=1 https://github.com/rgbslb11/Synthcast-Console.git 0b86c0ef6a34a8f71e9469f16ce4d56e999e0538
+          OSF_FCS_ROUND=2 node scripts/build-osf-fcs-round1.mjs
+      - name: Verify only the Round 1 navigation overlay
+        run: |
+          find out/osf-fcs-round1/pages -type f ! -name index.html ! -name scoreboard.html -delete
+          node scripts/publish-osf-fcs-round1.mjs verify
+      - run: node scripts/publish-osf-fcs-round1.mjs verify out/osf-fcs-round2
