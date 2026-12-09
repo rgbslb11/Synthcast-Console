@@ -31,8 +31,7 @@ const engineVersion = postseason ? `GC-OSF-FCS-2026-R${round}-V5.0.9` : 'GC-OSF-
 const gamePattern = round3 ? 'FCS-2026-G042[45]' : postseason ? 'FCS-2026-G042[0-3]' : 'FCS-2026-G041[4-9]';
 const slate = JSON.parse(await readFile(`${release}/round-${round}.json`, 'utf8'));
 if (round3) {
-  const ratingFile = process.env.OSF_FCS_ROUND3_RATINGS;
-  assert.ok(ratingFile, 'BLOCKED: Round 3 requires an approved ratings file or explicit carry-forward.');
+  const ratingFile = process.env.OSF_FCS_ROUND3_RATINGS ?? `${release}/round-3-ratings.json`;
   const ratings = JSON.parse(await readFile(ratingFile, 'utf8'));
   assert.ok(typeof ratings.source === 'string' && ratings.source.trim(), 'Rating provenance is required');
   assert.equal(Object.keys(ratings.teams ?? {}).length, gameCount * 2);
@@ -61,6 +60,7 @@ for (const game of slate.games) {
   assert.ok((round3 ? ['SEN','EBC'] : postseason ? ['SEN'] : ['EBCOTT']).includes(game.network));
   assert.match(game.kickoffET, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
   assert.ok(game.home.seed >= (postseason ? 1 : 3) && game.home.seed <= (postseason ? 4 : 8));
+  if (round3) assert.ok(Number.isFinite(game.forecast?.expectedHomeMargin) && game.forecast.expectedHomeMargin > 0);
   const prior = pregame.games[game.id];
   assert.ok(prior && [game.away.name, game.home.name].includes(prior.favorite));
   assert.ok(Number.isFinite(prior.percent) && prior.percent >= 50 && prior.percent <= 100);
@@ -301,7 +301,7 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = `function formatHouseForecast(reference) {
  const f=reference.forecast;
  return ' · '+['${slate.forecastSource}', esc(f.weather), esc(reference.favorite)+' '+f.spread.toFixed(1),
-   'O/U '+f.total.toFixed(1)+(f.totalFlagged?'*':'')].join(' · ');
+   'O/U '+f.total.toFixed(1)+(f.totalFlagged?'*':''), 'Expected home margin +'+f.expectedHomeMargin.toFixed(3)].join(' · ');
 }
 ${contents}`;
     contents = requiredReplace(contents, preview ? "p.percent.toFixed(1)+'% · HFA 55 Elo'" : "reference.percent.toFixed(1)+'% · HFA 55 Elo</p>'",

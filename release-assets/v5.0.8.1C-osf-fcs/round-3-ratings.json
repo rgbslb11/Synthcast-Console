@@ -1,0 +1,25 @@
+{
+  "source": "Chairman-supplied OSF-FCS semifinal ratings",
+  "teams": {
+    "000142": {
+      "overall": 70.6,
+      "offense": 67.1,
+      "defense": 70.1
+    },
+    "000149": {
+      "overall": 78.9,
+      "offense": 75.5,
+      "defense": 84.3
+    },
+    "000173": {
+      "overall": 69.9,
+      "offense": 66.5,
+      "defense": 71.4
+    },
+    "000132": {
+      "overall": 73.1,
+      "offense": 70.0,
+      "defense": 72.1
+    }
+  }
+}
