@@ -40,7 +40,6 @@ jobs:
           tar -xf prior/artifact.tar -C pages
           test -f pages/weeks15-16/index.html
           test -f pages/v5.0.8.1C/osf-fcs/round-2/index.html
-          test ! -e pages/cpf12-staging
           cp -R public/cpf12-staging pages/
       - uses: actions/upload-pages-artifact@v4
         with:

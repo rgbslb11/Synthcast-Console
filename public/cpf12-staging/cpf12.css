@@ -11,3 +11,32 @@ button:disabled{opacity:.55}
 #cpfAdvancement article{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:10px 12px;margin:6px 0}
 #cpfAdvancement p{margin:4px 0;color:var(--muted)}
 body.public #cpfAdvancement,#cpfAdvancement[hidden]{display:none}
+
+/* Chairman panels inherited from the dark console use the CFP light palette. */
+.admin,
+.dm-box,
+.wx-box {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.admin-title,
+.dm-info,
+.dm-count,
+.wx-title,
+.wx-title span,
+.wx-box summary,
+.wx-settings label,
+.wx-info,
+.run .power-pending {
+  color: var(--muted);
+}
+.dm-box summary,
+.dm-pick,
+.line th:last-child,
+.line td:last-child {
+  color: var(--ink);
+}
+.run .power-ready {
+  color: var(--status-green);
+}
