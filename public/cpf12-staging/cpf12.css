@@ -1,0 +1,13 @@
+:root{color-scheme:light;--canvas:#ECECEC;--surface:#F7F7F7;--line:#B8B8B8;--ink:#000000;--muted:#303030;--accent:#D71A20;--status-green:#1A6D37}
+html,body,header{background:var(--canvas);color:var(--ink)}
+header,.timebar,.timebar>div,.toolbar,.card,.head,.meta,.line th,.line td,.line-wrap,.controls,.admin{border-color:var(--line)}
+.toolbar,.card,.head,.notice,.line th,.power,button,select,input,textarea,#cpfAdvancement article{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.sub,.meta,.timebar b,.clock,.run,.links a,#singleNav a{color:var(--muted)}
+.brand b{color:var(--accent)}
+button.primary,button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55}
+#cpfAdvancement{margin:16px 0}
+#cpfAdvancement h2{font-size:19px;margin:0 0 8px}
+#cpfAdvancement article{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:10px 12px;margin:6px 0}
+#cpfAdvancement p{margin:4px 0;color:var(--muted)}
+body.public #cpfAdvancement,#cpfAdvancement[hidden]{display:none}
