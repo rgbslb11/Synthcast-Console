@@ -1,0 +1,187 @@
+'use strict';
+(() => {
+  const params=new URLSearchParams(location.search);
+  const api=globalThis.GAMECAST_V508_CONFIG.publicApi;
+  const slug=params.get('session') || 'cpf12stage-2026121200000001';
+  const roundLabels={ALL:'OSF-CFP',PLAY_IN:'PLAY-IN',ROUND_1:'ROUND 1'};
+  const expectedRounds={
+    P262702:'PLAY_IN',P262701:'PLAY_IN',P262704:'ROUND_1',
+    P262705:'ROUND_1',P262706:'ROUND_1',P262703:'ROUND_1',
+  };
+  const POLL_MS=4500;
+  const FINALISH=new Set(['LOCKED','READY','FINAL']);
+  const LIVEISH=new Set(['ACTIVE','DELAY','EDIT']);
+  let games=[];
+  let version=-1;
+  let syncedAt=0;
+  let selected='ALL';
+  let filter='ALL';
+  let loading=false;
+  let expanded=new Set();
+
+  const board=document.getElementById('scoreboard');
+  const notice=document.getElementById('sessionNotice');
+  const syncDot=document.getElementById('syncDot');
+  const syncText=document.getElementById('syncText');
+
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const validPeriod=k=>['1','2','3','4','OT'].includes(k)||/^(?:[2-9]|[1-9][0-9]+)OT$/.test(k);
+  const total=(g,t)=>Object.entries(g.scores||{}).reduce((sum,[k,q])=>validPeriod(k)?sum+Number((q||[])[t]||0):sum,0);
+  const clock=s=>`${String(Math.floor(Math.max(0,Number(s)||0)/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,Number(s)||0)%60)).padStart(2,'0')}`;
+  const periods=g=>['1','2','3','4',...Object.keys(g.scores||{}).filter(k=>!['1','2','3','4'].includes(k)&&validPeriod(k))];
+  const teamName=(g,t)=>{
+    const seed=t?g.homeSeed:g.awaySeed;
+    return (Number.isInteger(seed)?'('+seed+') ':'')+esc(t?g.home?.name:g.away?.name);
+  };
+  const isFinal=g=>FINALISH.has(g.lifecycle);
+  const isLive=g=>LIVEISH.has(g.lifecycle);
+  const isActiveLive=g=>g.lifecycle==='ACTIVE'||g.lifecycle==='EDIT';
+  const isDelay=g=>g.lifecycle==='DELAY'||g.delayed===true;
+  const isUpcoming=g=>g.lifecycle==='UNLAUNCHED';
+  const otFinalLabel=g=>{const periods=Object.keys(g.scores||{}).filter(k=>k==='OT'||/^(?:[2-9]|[1-9][0-9]+)OT$/.test(k));const n=periods.reduce((max,k)=>Math.max(max,k==='OT'?1:Number(k.slice(0,-2))),0);return n?'FINAL/'+n+'OT':'FINAL';};
+  const scoreState=g=>g.lifecycle==='FINAL_PENDING'?'FINAL PENDING':isFinal(g)?otFinalLabel(g):isDelay(g)?'DELAY':g.breakLabel==='HALFTIME'?'HALF':g.breakLabel==='END 1ST'?'END 1Q':g.breakLabel==='END 3RD'?'END 3Q':isLive(g)?(g.displayStatus||`${g.period||''} ${clock(g.scoreboardSeconds)}`).replace(' · ',' '):g.kickoff||'UPCOMING';
+  const stateClass=g=>isDelay(g)?'delay':isLive(g)?'live':'';
+  const compareGames=(a,b)=>(Date.parse(a.kickoffZulu)-Date.parse(b.kickoffZulu))||((a.carriageOrder||a.kickoffOrder||0)-(b.carriageOrder||b.kickoffOrder||0));
+  const matches=g=>{
+    if(!gc500wxTeamMatches(g,document.getElementById('teamSearch').value))return false;
+    if(filter==='LIVE')return isLive(g)||g.breakLabel==='HALFTIME';
+    if(filter==='FINAL')return isFinal(g);
+    if(filter==='UPCOMING')return isUpcoming(g);
+    return true;
+  };
+  const fieldText=g=>{
+    const fp=Number(g.fieldPos);
+    if(!Number.isFinite(fp))return 'FIELD --';
+    return fp<=50?`OWN ${fp}`:`OPP ${100-fp}`;
+  };
+  const statusCounts=games=>({
+    live:games.filter(g=>isActiveLive(g)||g.breakLabel==='HALFTIME').length,
+    final:games.filter(isFinal).length,
+    upcoming:games.filter(isUpcoming).length,
+    delay:games.filter(isDelay).length,
+  });
+  const shortTime=d=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(d);
+
+  function lineScore(g){
+    const ps=periods(g);
+    return `<table class="line-score"><thead><tr><th>TEAM</th>${ps.map(p=>`<th>${['1','2','3','4'].includes(p)?'Q'+p:p}</th>`).join('')}<th>T</th></tr></thead><tbody>${[0,1].map(t=>`<tr><td>${teamName(g,t)}</td>${ps.map(p=>`<td>${Number((g.scores?.[p]||[0,0])[t]||0)}</td>`).join('')}<td>${total(g,t)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  function cardHTML(g,source){
+    const live=isLive(g)&&!isFinal(g);
+    const poss=t=>live&&g.possession===t?'<span class="poss">●</span>':'<span></span>';
+    const status=esc(scoreState(g));
+    const scheduleNotice=g.scheduleNote?'<div class="last-play">'+esc(g.scheduleNote)+'</div>':'';
+    const detailOpen=expanded.has(`${source}:${g.id}`);
+    const situation=isUpcoming(g)?`${esc(g.dateLabel||'')} · ${esc(g.kickoff||'')}${g.scheduleNote?' · '+esc(g.scheduleNote):''}`:isFinal(g)?'Final result':g.lifecycle==='FINAL_PENDING'?'Awaiting final approval':`${teamName(g,g.possession===1?1:0)} ball · ${g.down||'-'}&${g.distance||'-'} · ${fieldText(g)}`;
+    const meta=isFinal(g)?`Completed${g.completedAt?` · ${shortTime(new Date(g.completedAt))}`:''}`:`TO ${Number(g.awayTimeouts??0)} / ${Number(g.homeTimeouts??0)}`;
+    const date=`<span class="game-date">${esc(g.dateLabel||g.date)}</span>`;
+    const w=g.weather||{enabled:false,wind:'NONE',rain:'NONE',temperature:'INACTIVE'},weatherLabel=(w.enabled?`WEATHER ON · WIND ${w.wind} · RAIN ${w.rain}`:'WEATHER OFF')+(w.temperature!=='INACTIVE'?` · TEMP ${w.temperature.replace('_',' ')} (DISPLAY ONLY)`:``);
+    return `<button class="game-button" type="button" aria-expanded="${detailOpen}" aria-controls="detail-${source}-${esc(g.id)}" data-toggle="${esc(g.id)}" data-source="${source}"><div class="game-main"><div class="game-left"><div class="game-head"><span class="state ${stateClass(g)}">${status}</span>${date}<span class="game-id">${esc(g.id)}</span><span class="network">${esc(g.network||'')}</span></div><div class="team-row">${poss(0)}<span class="team-name">${teamName(g,0)}</span></div><div class="team-row">${poss(1)}<span class="team-name">${teamName(g,1)}</span></div></div><div class="scores"><span>${total(g,0)}</span><span>${total(g,1)}</span></div></div></button>${scheduleNotice}<div class="detail" id="detail-${source}-${esc(g.id)}" ${detailOpen?'':'hidden'}><div class="detail-grid"><span><b>${status}</b></span><span>${esc(g.network||'')}</span><span>${situation}</span><span>${meta}</span><span class="weather-label">${esc(weatherLabel)}</span>${lineScore(g)}<div class="last-play">${esc(g.lastPlay||'No play detail available.')}</div></div></div>`;
+  }
+
+  function signature(g,source){
+    return JSON.stringify({
+      away:g.away?.name,home:g.home?.name,seeds:[g.awaySeed,g.homeSeed],kickoff:g.kickoff,scheduled:g.kickoffZulu,date:g.date,note:g.scheduleNote,order:g.carriageOrder,id:g.id,l:g.lifecycle,a:g.activity,n:g.network,p:g.period,c:g.scoreboardSeconds,b:g.breakLabel,d:g.delayed,
+      pos:g.possession,fp:g.fieldPos,down:g.down,dist:g.distance,at:g.awayTimeouts,ht:g.homeTimeouts,
+      s:g.scores,last:g.lastPlay,weather:g.weather,done:g.completedAt,exp:expanded.has(`${source}:${g.id}`),source
+    });
+  }
+
+  function reconcileGrid(target,visible,source){
+    const keep=new Set(visible.map(g=>g.id));
+    for(const el of [...target.querySelectorAll('.game-card')])if(!keep.has(el.dataset.game))el.remove();
+    if(!visible.length){
+      if(!target.querySelector('.empty-state'))target.innerHTML=document.getElementById('emptyTemplate').innerHTML;
+      return;
+    }
+    target.querySelector('.empty-state')?.remove();
+    for(const g of visible){
+      let el=target.querySelector(`.game-card[data-game="${CSS.escape(g.id)}"]`);
+      if(!el){el=document.createElement('article');el.className='game-card';el.dataset.game=g.id;target.appendChild(el)}
+      const sig=signature(g,source);
+      const classes=['game-card',isLive(g)?'live':'',isDelay(g)?'delay':'',isFinal(g)?'final':''].filter(Boolean).join(' ');
+      if(el.dataset.sig!==sig){el.innerHTML=cardHTML(g,source);el.dataset.sig=sig}
+      el.className=classes;
+      target.appendChild(el);
+    }
+  }
+
+  const visibleGames=()=>selected==='ALL'?games:games.filter(g=>g.round===selected);
+  function reconcile(){
+    reconcileGrid(board,visibleGames().filter(matches).sort(compareGames),'cfp');
+  }
+
+  function updateSummary(){
+    const visible=visibleGames(),counts=statusCounts(visible);
+    for(const [key,count] of Object.entries(counts))document.getElementById(key+'Count').textContent=count;
+    document.getElementById('boardHeadingText').textContent=roundLabels[selected]+' · '+visible.length+' GAMES';
+  }
+
+  function setSync(mode,text){
+    syncDot.className=`sync-dot ${mode||''}`.trim();
+    syncText.textContent=text;
+  }
+
+  async function read(){
+    if(loading)return;
+    loading=true;
+    try{
+      const r=await fetch(api+'?api=read&session='+encodeURIComponent(slug),
+        {cache:'no-store',signal:AbortSignal.timeout(10000)});
+      const data=await r.json();
+      if(!r.ok)throw new Error(data.error||'HTTP '+r.status);
+      if(data.public_slug!==slug||data.week_key!=='2026-27-CPF12'||data.engine_version!=='GC-5.0.9.CPF12-STAGE'
+          || !Number.isSafeInteger(data.state_version))throw new Error('Session identity mismatch');
+      if(!Array.isArray(data.state) || data.state.length!==6 || new Set(data.state.map(g=>g.id)).size!==6
+          || data.state.some(g=>!Object.hasOwn(expectedRounds,g.id)||expectedRounds[g.id]!==g.round
+            || !Number.isFinite(Date.parse(g.kickoffZulu))))throw new Error('Game slate mismatch');
+      if(data.state_version>=version){games=data.state;version=data.state_version;}
+      syncedAt=Date.now();
+      updateSummary();reconcile();
+      notice.hidden=true;
+      setSync('ok','SYNCED');
+    }catch(err){
+      notice.hidden=false;
+      notice.textContent='Scoreboard sync issue: '+err.message+(games.length?'. Last successful scores remain visible.':'');
+      setSync('error',games.length?'STALE':'OFFLINE');
+    }finally{loading=false}
+  }
+
+  document.getElementById('boardContent').addEventListener('click',e=>{
+    const button=e.target.closest('[data-toggle]');
+    if(!button)return;
+    const key=`${button.dataset.source}:${button.dataset.toggle}`;
+    expanded.has(key)?expanded.delete(key):expanded.add(key);
+    button.closest('.game-card').dataset.sig='';
+    reconcile();
+  });
+
+  document.querySelector('.engine-tabs').addEventListener('click',e=>{
+    const tab=e.target.closest('[data-engine]');if(!tab)return;
+    selected=tab.dataset.engine;
+    document.querySelectorAll('.engine-tabs [data-engine]').forEach(x=>{
+      x.classList.toggle('active',x===tab);x.setAttribute('aria-selected',String(x===tab));
+    });
+    document.getElementById('boardContent').setAttribute('aria-labelledby',tab.id);
+    updateSummary();reconcile();
+  });
+
+  document.querySelector('.filters').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(!b.dataset.filter)return;
+    filter=b.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter===filter));
+    reconcile();
+  });
+
+  function tick(){
+    document.getElementById('localTime').textContent=shortTime(new Date());
+    if(!loading&&syncedAt&&Date.now()-syncedAt>15000)setSync('error','STALE');
+  }
+
+  document.getElementById('teamSearch').addEventListener('input',reconcile);
+  const nav=document.getElementById('surfaceNav'),same=encodeURIComponent(slug);if(nav&&same)nav.innerHTML='<a href="../?session='+same+'">CHAIRMAN</a> · <a href="../?session='+same+'&view=public">PUBLIC</a>';
+  tick();setInterval(tick,1000);
+  read();setInterval(read,POLL_MS);
+})();
