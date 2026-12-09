@@ -9,6 +9,9 @@ const release = 'release-assets/v5.0.8.1C-osf-fcs';
 const round = Number(process.env.OSF_FCS_ROUND ?? 1);
 assert.ok([1, 2].includes(round));
 const round2 = round === 2;
+// Test the Round 3 reporting fixes with the existing Round 2 slate until the new slate is approved.
+const liveStatsFix = process.env.OSF_FCS_LIVE_STATS_FIX === '1';
+const correctionModule = liveStatsFix ? await import(`../${release}/correction-audit.mjs`) : null;
 const gameCount = round2 ? 4 : 6;
 const candidate = '0b86c0ef6a34a8f71e9469f16ce4d56e999e0538';
 const runtime509 = file => execFileSync('git', [
@@ -107,6 +110,12 @@ for (const file of await files(edge)) {
    return answer({sessionId:session,stateVersion:Number(board.state_version),masterZulu:clock(),committedAt:new Date(board.committed_at).toISOString(),games:board.games});
   }
   const version=await revision(), source=await load(session,version);`);
+    if (liveStatsFix) {
+      contents = requiredReplace(contents, "    and (e->>'gameId'=$3 or e->>'gameId' is null) order by c.state_version", `    and (${correctionModule.correctionPredicate})
+    and e->>'command' in ('score','clock_set','edit_commit','end','reopen_live')
+    and (e->>'gameId'=$3 or e->>'gameId' is null) order by c.state_version`);
+      contents = requiredReplace(contents, 'limit>250', 'limit>1000');
+    }
     if (preview) contents = requiredReplace(contents, " let actor='';", " if(req.method!=='GET')return answer({error:'PREVIEW_READ_ONLY'},405);\n let actor='';");
     if (round2) contents = requiredReplace(contents, "'launch','quarter_length',", "'launch',");
     contents = requiredReplace(contents, "'W14_REQUEST'", "'OSF_FCS_R1_REQUEST'");
@@ -171,6 +180,12 @@ await writeFile(path.join(edge, 'runtime/power.mjs'), `export const POWER_SOURCE
 
 let sql = namespace(await readFile(`${source}/schema.sql`, 'utf8'));
 sql = requiredReplace(sql, 'jsonb_array_length(p_games) <>57', `jsonb_array_length(p_games) <>${gameCount}`);
+if (liveStatsFix) {
+  sql = requiredReplace(sql, 'commit;', `create index source_correction_revisions
+ on ${schema}.source_commits (session_id,state_version)
+ where ${correctionModule.correctionPredicate};
+commit;`);
+}
 await writeFile(path.join(output, 'schema.sql'), sql);
 if (round2 && !preview) {
   const scheduler = (await readFile(`${release}/scheduler.sql`, 'utf8'))
@@ -197,6 +212,7 @@ assert.ok(games.every(game => game.powerReady && game.lifecycle === 'UNLAUNCHED'
 await writeFile(path.join(output, 'genesis.json'), `${JSON.stringify({session, schema, slug, route, engineVersion, games}, null, 2)}\n`, {mode: 0o600});
 
 const staticSource = 'public/v5.1.0';
+if (liveStatsFix) await cp(`${release}/live-stats-ui.mjs`, path.join(ui, 'live-stats-ui.mjs'));
 await writeFile(path.join(ui, 'board-refresh.mjs'), (await readFile(`${release}/board-refresh.mjs`, 'utf8'))
   .replace('board.games.length !== 6', `board.games.length !== ${gameCount}`).replace('Round 1', slate.round));
 for (const name of ['auth.mjs', 'review.css', 'detail-view.css', 'desktop-product.css', 'synthcast-s.png']) {
@@ -230,7 +246,7 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = requiredReplace(contents, "${denied?'<span class=\"stats-unavailable\"", "${publicView?'':denied?'<span class=\"stats-unavailable\"");
     contents = requiredReplace(contents, "const sourceTimes=[...state.data.values()].map(d=>d.generatedAt).filter(t=>Number.isFinite(Date.parse(t))).sort();", '');
     contents = requiredReplace(contents, "sourceTimes.at(-1)??'Unavailable'", "state.boardCommittedAt??'Unavailable'");
-    const refresh = await readFile(`${release}/refresh-app.js`, 'utf8');
+    const refresh = await readFile(`${release}/${liveStatsFix ? 'live-stats-refresh.js' : 'refresh-app.js'}`, 'utf8');
     const oldRefresh = /async function refresh\(\)\{[^]*?(?=function resetConnection\()/;
     assert.match(contents, oldRefresh);
     contents = contents.replace(oldRefresh, () => refresh + '\n');
@@ -258,7 +274,7 @@ for (const file of await files(`${staticSource}/week14`)) {
   }
   if (name === 'model.mjs') {
     contents = requiredReplace(contents, 'signal,onReset=()=>{}})', 'signal,includeHistory=true,onReset=()=>{}})');
-    contents = requiredReplace(contents, "limit:'100'", "limit:includeHistory?'100':'1'");
+    contents = requiredReplace(contents, "limit:'100'", liveStatsFix ? "limit:includeHistory?'1000':'1'" : "limit:includeHistory?'100':'1'");
     contents = requiredReplace(contents, 'if(!available(d))return d;', 'if(!available(d)||!includeHistory)return d;');
   }
   if (name === 'app.mjs' && round2) {
@@ -266,7 +282,27 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1 · 6 GAMES', 'ROUND 2 · 4 GAMES')
       .replaceAll('ROUND 1', 'ROUND 2').replaceAll('gamecast-osf-fcs-round1', 'gamecast-osf-fcs-round2');
   }
+  if (liveStatsFix && (name === 'app.mjs' || name === 'detail-view.mjs')) {
+    contents = contents.replaceAll('clock(s.gameLengthClock)', 'gameLength(s.gameLengthClock)');
+    contents = `import {gameLength${name === 'app.mjs' ? ',updateDrivePicker' : ''}} from './live-stats-ui.mjs';\n${contents}`;
+  }
+  if (liveStatsFix && name === 'detail-view.mjs') {
+    const selector = /<label>Drive<select id="drive-filter">[^]*?<\/select><\/label>/;
+    assert.match(contents, selector);
+    contents = contents.replace(selector, '');
+    contents = requiredReplace(contents, '  main=`', "  main=`${o.error?`<p class='notice' role='status'>${esc(o.error)}</p>`:''}");
+  }
+  if (liveStatsFix && name === 'app.mjs') {
+    contents = requiredReplace(contents, " renderControls(id);", ` const data=state.data.get(id);
+ const drives=available(data)?data.possessions??[]:[];
+ if(available(data)&&data.hasMore===false&&state.drive!=='all'&&!drives.some(drive=>String(drive.id)===state.drive))state.drive='all';
+ updateDrivePicker($('#drive-filter'),$('#drive-picker'),{visible:state.tab==='plays'&&available(data),selected:state.drive,
+    drives:drives.map(drive=>[String(drive.id),'Drive '+drive.id+' · '+teamName(data.scoreboard,drive.team)+' · '+(drive.result??'In progress')])});
+ renderControls(id);`);
+    contents = requiredReplace(contents, "document.addEventListener('change',e=>", "$('#drive-filter').addEventListener('blur',()=>{if(selected())renderDetail();});\ndocument.addEventListener('change',e=>");
+  }
   if (name === 'index.html') {
+    if (liveStatsFix) contents = requiredReplace(contents, '<div id="detail-content">', '<div id="drive-picker" hidden><div class="history-toolbar"><label>Drive <select id="drive-filter"><option value="all">All drives</option></select></label></div></div><div id="detail-content">');
     if (round2) contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1', 'ROUND 2');
     if (round2 || process.env.OSF_FCS_ROUND_NAV === '1') {
       const other = round2 ? 1 : 2;
