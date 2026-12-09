@@ -1,0 +1,23 @@
+{
+  "version": "5.0.8.1C",
+  "competition": "2026–27 OSF FCS Playoffs",
+  "round": "Round 3",
+  "date": "2026-12-11",
+  "timeZone": "America/New_York",
+  "forecastSource": "Official House Forecast R2",
+  "homeFieldElo": 55,
+  "games": [
+    {
+      "id": "FCS-2026-G0425", "kickoffET": "18:00", "network": "SEN",
+      "away": {"id": "000173", "name": "Toledo", "seed": 3, "record": "14–0"},
+      "home": {"id": "000132", "name": "Tarleton State", "seed": 2, "record": "13–0"},
+      "forecast": {"weather": "Clear, 65°F", "spread": -3.5, "total": 51.0, "totalFlagged": true, "pregamePercent": 63.8}
+    },
+    {
+      "id": "FCS-2026-G0424", "kickoffET": "20:00", "network": "EBC",
+      "away": {"id": "000142", "name": "James Madison", "record": "11–3"},
+      "home": {"id": "000149", "name": "North Florida", "seed": 4, "record": "13–1"},
+      "forecast": {"weather": "Dome", "spread": -5.0, "total": 48.5, "totalFlagged": true, "pregamePercent": 69.7}
+    }
+  ]
+}

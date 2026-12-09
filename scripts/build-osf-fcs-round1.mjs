@@ -7,12 +7,13 @@ import {pathToFileURL} from 'node:url';
 const source = 'release-assets/v5.1.0-week14/backend';
 const release = 'release-assets/v5.0.8.1C-osf-fcs';
 const round = Number(process.env.OSF_FCS_ROUND ?? 1);
-assert.ok([1, 2].includes(round));
-const round2 = round === 2;
+assert.ok([1, 2, 3].includes(round));
+const round3 = round === 3;
+const postseason = round > 1;
 // Test the Round 3 reporting fixes with the existing Round 2 slate until the new slate is approved.
-const liveStatsFix = process.env.OSF_FCS_LIVE_STATS_FIX === '1';
+const liveStatsFix = round3 || process.env.OSF_FCS_LIVE_STATS_FIX === '1';
 const correctionModule = liveStatsFix ? await import(`../${release}/correction-audit.mjs`) : null;
-const gameCount = round2 ? 4 : 6;
+const gameCount = round3 ? 2 : postseason ? 4 : 6;
 const candidate = '0b86c0ef6a34a8f71e9469f16ce4d56e999e0538';
 const runtime509 = file => execFileSync('git', [
   'show', candidate + ':release-assets/v5.0.9/backend/runtime/' + file,
@@ -23,15 +24,28 @@ const preview = process.env.OSF_FCS_PREVIEW === '1';
 const route = `v5.0.8.1C/osf-fcs/round-${round}` + (preview ? '-preview' : '');
 const ui = path.join(output, 'pages', route);
 const sessionPrefix = `osf-fcs-2026-r${round}-`;
-const session = sessionPrefix + (round2 && preview ? 'preview' : 'operating');
-const schema = `osf_fcs_2026_r${round}` + (round2 && preview ? '_preview' : '');
+const session = sessionPrefix + (postseason && preview ? 'preview' : 'operating');
+const schema = `osf_fcs_2026_r${round}` + (postseason && preview ? '_preview' : '');
 const slug = `gamecast-v5-0-8-1c-osf-fcs-r${round}` + (preview ? '-preview' : '');
-const engineVersion = round2 ? 'GC-OSF-FCS-2026-R2-V5.0.9' : 'GC-OSF-FCS-2026-R1-V5.0.8.1C';
-const gamePattern = round2 ? 'FCS-2026-G042[0-3]' : 'FCS-2026-G041[4-9]';
+const engineVersion = postseason ? `GC-OSF-FCS-2026-R${round}-V5.0.9` : 'GC-OSF-FCS-2026-R1-V5.0.8.1C';
+const gamePattern = round3 ? 'FCS-2026-G042[45]' : postseason ? 'FCS-2026-G042[0-3]' : 'FCS-2026-G041[4-9]';
 const slate = JSON.parse(await readFile(`${release}/round-${round}.json`, 'utf8'));
-const pregame = round2 ? {
+if (round3) {
+  const ratingFile = process.env.OSF_FCS_ROUND3_RATINGS;
+  assert.ok(ratingFile, 'BLOCKED: Round 3 requires an approved ratings file or explicit carry-forward.');
+  const ratings = JSON.parse(await readFile(ratingFile, 'utf8'));
+  assert.ok(typeof ratings.source === 'string' && ratings.source.trim(), 'Rating provenance is required');
+  assert.equal(Object.keys(ratings.teams ?? {}).length, gameCount * 2);
+  slate.ratingsSource = ratings.source;
+  for (const game of slate.games) {
+    for (const team of [game.away,game.home]) {
+      for (const field of ['overall','offense','defense']) team[field] = ratings.teams[team.id]?.[field];
+    }
+  }
+}
+const pregame = postseason ? {
   homeFieldElo: slate.homeFieldElo,
-  games: Object.fromEntries(slate.games.map(game => [game.id, {favorite:game.home.name, percent:game.pregamePercent}])),
+  games: Object.fromEntries(slate.games.map(game => [game.id, {favorite:game.home.name, percent:game.forecast?.pregamePercent ?? game.pregamePercent, forecast:game.forecast}])),
 } : JSON.parse(await readFile(`${release}/pregame-reference.json`, 'utf8'));
 const teams = slate.games.flatMap(game => [game.away, game.home]);
 
@@ -44,16 +58,16 @@ assert.equal(pregame.homeFieldElo, 55);
 assert.equal(Object.keys(pregame.games).length, slate.games.length);
 for (const game of slate.games) {
   assert.match(game.id, new RegExp(`^${gamePattern}$`));
-  assert.equal(game.network, round2 ? 'SEN' : 'EBCOTT');
+  assert.ok((round3 ? ['SEN','EBC'] : postseason ? ['SEN'] : ['EBCOTT']).includes(game.network));
   assert.match(game.kickoffET, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
-  assert.ok(game.home.seed >= (round2 ? 1 : 3) && game.home.seed <= (round2 ? 4 : 8));
+  assert.ok(game.home.seed >= (postseason ? 1 : 3) && game.home.seed <= (postseason ? 4 : 8));
   const prior = pregame.games[game.id];
   assert.ok(prior && [game.away.name, game.home.name].includes(prior.favorite));
   assert.ok(Number.isFinite(prior.percent) && prior.percent >= 50 && prior.percent <= 100);
 }
 for (const team of teams) {
   assert.match(team.id, /^\d{6}$/);
-  if (!round2 || team.record !== null) assert.match(team.record, /^\d+–\d+$/);
+  if (!postseason || team.record !== null) assert.match(team.record, /^\d+–\d+$/);
   for (const key of ['overall', 'offense', 'defense']) assert.ok(Number.isFinite(team[key]) && team[key] >= 0 && team[key] <= 100);
 }
 
@@ -91,7 +105,7 @@ const edgeChanges = new Set([
 for (const file of await files(edge)) {
   const relative = path.relative(edge, file);
   if (!edgeChanges.has(relative)) continue;
-  let contents = namespace(round2 && relative === 'runtime/engine.mjs'
+  let contents = namespace(postseason && relative === 'runtime/engine.mjs'
     ? runtime509('engine.mjs').replaceAll('../../../week14/backend/runtime/', './').replaceAll('../../../week14/backend/src/', '../src/')
     : await readFile(file, 'utf8'));
   if (relative === 'index.ts') {
@@ -117,12 +131,12 @@ for (const file of await files(edge)) {
       contents = requiredReplace(contents, 'limit>250', 'limit>1000');
     }
     if (preview) contents = requiredReplace(contents, " let actor='';", " if(req.method!=='GET')return answer({error:'PREVIEW_READ_ONLY'},405);\n let actor='';");
-    if (round2) contents = requiredReplace(contents, "'launch','quarter_length',", "'launch',");
+    if (postseason) contents = requiredReplace(contents, "'launch','quarter_length',", "'launch',");
     contents = requiredReplace(contents, "'W14_REQUEST'", "'OSF_FCS_R1_REQUEST'");
   }
   if (relative === 'runtime/engine.mjs') {
-    contents = requiredReplace(contents, round2 ? '"GC-CCG-V5.0.9-RC1"' : '"GC-W14-OT-RC1"', JSON.stringify(engineVersion));
-    contents = requiredReplace(contents, round2 ? '"CCG-SLATE-PENDING"' : '"W14-CHAIRMAN-RATINGS121"', JSON.stringify(slate.ratingsSource));
+    contents = requiredReplace(contents, postseason ? '"GC-CCG-V5.0.9-RC1"' : '"GC-W14-OT-RC1"', JSON.stringify(engineVersion));
+    contents = requiredReplace(contents, postseason ? '"CCG-SLATE-PENDING"' : '"W14-CHAIRMAN-RATINGS121"', JSON.stringify(slate.ratingsSource));
     contents = requiredReplace(contents, 'away: { name: s.away, record: "" }, home: { name: s.home, record: "" }', 'away: { name: s.away, record: s.awayRecord }, home: { name: s.home, record: s.homeRecord }');
   }
   if (relative === 'delivery/projection.mjs') {
@@ -131,7 +145,7 @@ for (const file of await files(edge)) {
   if (relative === 'reporting/normalize.mjs') {
     contents = `import {isOvertime,isOvertimeTimeout,overtimeSnap} from './overtime.mjs';\n${contents}`;
     contents = requiredReplace(contents, "if(!h.preSnap&&!h.adjudicated){", "if(!h.preSnap&&!h.adjudicated){\n   if(isOvertimeTimeout(h))continue;"
-      + (round2 ? "\n   if(['COMMERCIAL_TIMEOUT','TEAM_TIMEOUT'].includes(h.ruling)&&validPeriod(h.period)&&finite(h.gl)&&finite(h.duration))continue;" : ''));
+      + (postseason ? "\n   if(['COMMERCIAL_TIMEOUT','TEAM_TIMEOUT'].includes(h.ruling)&&validPeriod(h.period)&&finite(h.gl)&&finite(h.duration))continue;" : ''));
     contents = requiredReplace(contents, '[0,2,3,6,7,8].includes(h.points)', '([0,2,3,6,7,8].includes(h.points)||h.points===1&&isOvertime(h.period))');
     contents = requiredReplace(contents, "if(!['1','2','3','4'].includes(String(h.period)))throw Error('OVERTIME_SNAP_UNSUPPORTED');", 'const overtime=overtimeSnap(h);');
     contents = requiredReplace(contents, "if(h.ruling!=null&&", "if(!overtime&&h.ruling!=null&&");
@@ -170,7 +184,7 @@ for (const file of await files(edge)) {
   await writeFile(file, contents);
 }
 await cp(`${release}/overtime-reporting.mjs`, path.join(edge, 'reporting/overtime.mjs'));
-if (round2) await writeFile(path.join(edge, 'runtime/game-timing.mjs'), runtime509('game-timing.mjs'));
+if (postseason) await writeFile(path.join(edge, 'runtime/game-timing.mjs'), runtime509('game-timing.mjs'));
 await writeFile(path.join(edge, 'board-query.mjs'),
   (await readFile(`${release}/board-query.mjs`, 'utf8')).replaceAll('osf_fcs_2026_r1', schema)
     .replace("'homeSeed', g->'homeSeed'", "'homeSeed', g->'homeSeed', 'awaySeed', g->'awaySeed'"));
@@ -187,16 +201,16 @@ if (liveStatsFix) {
 commit;`);
 }
 await writeFile(path.join(output, 'schema.sql'), sql);
-if (round2 && !preview) {
+if (postseason && !preview) {
   const scheduler = (await readFile(`${release}/scheduler.sql`, 'utf8'))
-    .replaceAll('osf_fcs_2026_r1', schema).replaceAll('osf-fcs-2026-r1', 'osf-fcs-2026-r2')
-    .replaceAll('gamecast-v5-0-8-1c-osf-fcs-r1', slug).replaceAll('Round 1', 'Round 2');
+    .replaceAll('osf_fcs_2026_r1', schema).replaceAll('osf-fcs-2026-r1', `osf-fcs-2026-r${round}`)
+    .replaceAll('gamecast-v5-0-8-1c-osf-fcs-r1', slug).replaceAll('Round 1', slate.round);
   await writeFile(path.join(output, 'scheduler.sql'), scheduler);
 }
 
 const engine = await import(pathToFileURL(path.join(edge, 'runtime/engine.mjs')).href);
 const eastern = new Intl.DateTimeFormat('en-CA', {timeZone: slate.timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', year: 'numeric', month: '2-digit', day: '2-digit'});
-const games = slate.games.map(({id, kickoffET, network, away, home}) => {
+const games = slate.games.map(({id, kickoffET, network, away, home, forecast}) => {
   const kickoffZulu = new Date(`${slate.date}T${kickoffET}:00-05:00`).toISOString();
   const parts = Object.fromEntries(eastern.formatToParts(new Date(kickoffZulu)).map(({type, value}) => [type, value]));
   assert.equal(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`, `${slate.date}T${kickoffET}`);
@@ -204,7 +218,8 @@ const games = slate.games.map(({id, kickoffET, network, away, home}) => {
     id, sessionId: session, date: slate.date, kickoffET, kickoffZulu, network,
     canonicalWeek: slate.round, competition: slate.competition, venueDesignation: 'HOME', neutral: false,
     away: away.name, awayCode: away.id, awayRecord: away.record, awaySeed: away.seed ?? null,
-    ...(round2 ? {gameType:'PLAYOFF', launchMode:'MANUAL', homeFieldElo:pregame.homeFieldElo} : {}),
+    ...(postseason ? {gameType:'PLAYOFF', launchMode:'MANUAL', homeFieldElo:pregame.homeFieldElo} : {}),
+    ...(forecast ? {houseForecast: {...forecast, source:slate.forecastSource}} : {}),
     home: home.name, homeCode: home.id, homeRecord: home.record, homeSeed: home.seed,
   });
 });
@@ -277,10 +292,20 @@ for (const file of await files(`${staticSource}/week14`)) {
     contents = requiredReplace(contents, "limit:'100'", liveStatsFix ? "limit:includeHistory?'1000':'1'" : "limit:includeHistory?'100':'1'");
     contents = requiredReplace(contents, 'if(!available(d))return d;', 'if(!available(d)||!includeHistory)return d;');
   }
-  if (name === 'app.mjs' && round2) {
+  if (name === 'app.mjs' && postseason) {
     if (!preview) contents = requiredReplace(contents, "[['launch','Launch'],['quarter_length','Quarter length']]", "[['launch','Launch']]");
-    contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1 · 6 GAMES', 'ROUND 2 · 4 GAMES')
-      .replaceAll('ROUND 1', 'ROUND 2').replaceAll('gamecast-osf-fcs-round1', 'gamecast-osf-fcs-round2');
+    contents = contents.replaceAll('Round 1', slate.round).replaceAll('ROUND 1 · 6 GAMES', `ROUND ${round} · ${gameCount} GAMES`)
+      .replaceAll('ROUND 1', slate.round.toUpperCase()).replaceAll('gamecast-osf-fcs-round1', `gamecast-osf-fcs-round${round}`);
+  }
+  if (name === 'app.mjs' && round3) {
+    contents = `function formatHouseForecast(reference) {
+ const f=reference.forecast;
+ return ' · '+['${slate.forecastSource}', esc(f.weather), esc(reference.favorite)+' '+f.spread.toFixed(1),
+   'O/U '+f.total.toFixed(1)+(f.totalFlagged?'*':'')].join(' · ');
+}
+${contents}`;
+    contents = requiredReplace(contents, preview ? "p.percent.toFixed(1)+'% · HFA 55 Elo'" : "reference.percent.toFixed(1)+'% · HFA 55 Elo</p>'",
+      preview ? "p.percent.toFixed(1)+'% · HFA 55 Elo'+formatHouseForecast(p)" : "reference.percent.toFixed(1)+'% · HFA 55 Elo'+formatHouseForecast(reference)+'</p>'");
   }
   if (liveStatsFix && (name === 'app.mjs' || name === 'detail-view.mjs')) {
     contents = contents.replaceAll('clock(s.gameLengthClock)', 'gameLength(s.gameLengthClock)');
@@ -303,11 +328,13 @@ for (const file of await files(`${staticSource}/week14`)) {
   }
   if (name === 'index.html') {
     if (liveStatsFix) contents = requiredReplace(contents, '<div id="detail-content">', '<div id="drive-picker" hidden><div class="history-toolbar"><label>Drive <select id="drive-filter"><option value="all">All drives</option></select></label></div></div><div id="detail-content">');
-    if (round2) contents = contents.replaceAll('Round 1', 'Round 2').replaceAll('ROUND 1', 'ROUND 2');
-    if (round2 || process.env.OSF_FCS_ROUND_NAV === '1') {
-      const other = round2 ? 1 : 2;
-      const otherDirectory = `../round-${other}${preview ? '-preview' : ''}/`;
-      const nav = suffix => `<nav class="surface-nav" aria-label="Playoff rounds"><a class="button" href="./${suffix}" aria-current="page">Round ${round}</a><a class="button" href="${otherDirectory}${suffix}">Round ${other}</a></nav>`;
+    if (postseason) contents = contents.replaceAll('Round 1', slate.round).replaceAll('ROUND 1', slate.round.toUpperCase());
+    if (postseason || ['1','3'].includes(process.env.OSF_FCS_ROUND_NAV)) {
+      const rounds = round3 || process.env.OSF_FCS_ROUND_NAV === '3' ? [1,2,3] : [1,2];
+      const nav = suffix => `<nav class="surface-nav" aria-label="Playoff rounds">${rounds.map(number => {
+        const href = number === round ? './' : `../round-${number}${preview ? '-preview' : ''}/`;
+        return `<a class="button" href="${href}${suffix}"${number === round ? ' aria-current="page"' : ''}>Round ${number}</a>`;
+      }).join('')}</nav>`;
       await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<main ', nav('scoreboard.html') + '<main ').replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
       contents = contents.replace('<main ', nav('') + '<main ');
     } else await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
