@@ -60,7 +60,10 @@ for (const game of slate.games) {
   assert.ok((round3 ? ['SEN','EBC'] : postseason ? ['SEN'] : ['EBCOTT']).includes(game.network));
   assert.match(game.kickoffET, /^(?:[01]\d|2[0-3]):[0-5]\d$/);
   assert.ok(game.home.seed >= (postseason ? 1 : 3) && game.home.seed <= (postseason ? 4 : 8));
-  if (round3) assert.ok(Number.isFinite(game.forecast?.expectedHomeMargin) && game.forecast.expectedHomeMargin > 0);
+  if (round3) {
+    assert.ok(Number.isFinite(game.forecast?.expectedHomeMargin) && game.forecast.expectedHomeMargin > 0 && game.forecast.expectedHomeMargin <= 200);
+    assert.ok(Number.isFinite(game.forecast?.pregamePercent) && game.forecast.pregamePercent >= 50 && game.forecast.pregamePercent < 100);
+  }
   const prior = pregame.games[game.id];
   assert.ok(prior && [game.away.name, game.home.name].includes(prior.favorite));
   assert.ok(Number.isFinite(prior.percent) && prior.percent >= 50 && prior.percent <= 100);
@@ -100,6 +103,7 @@ await mkdir(ui, {recursive: true});
 await cp(`${source}/edge`, edge, {recursive: true});
 const edgeChanges = new Set([
   'index.ts', 'delivery/projection.mjs', 'probability/capture.mjs', 'probability/observer.mjs', 'probability/store.mjs',
+  ...(round3 ? ['probability/pipeline.mjs'] : []),
   'reporting/field.mjs', 'reporting/normalize.mjs', 'reporting/scoreboard.mjs', 'reporting/statistics.mjs', 'runtime/engine.mjs',
 ]);
 for (const file of await files(edge)) {
@@ -132,6 +136,20 @@ for (const file of await files(edge)) {
     }
     if (preview) contents = requiredReplace(contents, " let actor='';", " if(req.method!=='GET')return answer({error:'PREVIEW_READ_ONLY'},405);\n let actor='';");
     if (postseason) contents = requiredReplace(contents, "'launch','quarter_length',", "'launch',");
+    if (round3) {
+      contents = requiredReplace(contents, "import {compactView}", "import {round3HousePrior} from './probability/round3-house.mjs';\nimport {compactView,observeCapture}");
+      contents = requiredReplace(contents, "   const data=await store.read", `   const game=source.games.find(g=>g.id===gameId);
+   const limit=Math.min(Number(url.searchParams.get('limit')??100),250);
+   if(version===0&&game.lifecycle==='UNLAUNCHED'&&Number.isSafeInteger(limit)&&limit>=1&&Number(url.searchParams.get('after')??0)===0&&!url.searchParams.has('run')&&!url.searchParams.has('through')){
+    const capture=captureGame(game,{engineVersion:source.engineVersion,stateVersion:version,actionOrdinal:0,command:'pregame',observedAt:source.committedAt});
+    const prior=round3HousePrior(game,capture);
+    if(prior){
+     const {state}=observeCapture(null,capture,{prior});
+     return answer({summary:compactView(state),points:[],nextSequence:0,highWatermark:0});
+    }
+   }
+   const data=await store.read`);
+    }
     contents = requiredReplace(contents, "'W14_REQUEST'", "'OSF_FCS_R1_REQUEST'");
   }
   if (relative === 'runtime/engine.mjs') {
@@ -180,6 +198,27 @@ for (const file of await files(edge)) {
     const houseValidation = / if\(house\)\{\n[^]*? \}else if\(/;
     assert.match(contents, houseValidation);
     contents = contents.replace(houseValidation, ' if(');
+    if (round3) {
+      contents = requiredReplace(contents, " const source=p.source;", " const source=p.source;\n const round3House=source?.kind==='OSF_FCS_ROUND3_HOUSE';");
+      contents = requiredReplace(contents, " if(!['APPROVED_SIMULATION_ENSEMBLE'", " if(!round3House&&(!['APPROVED_SIMULATION_ENSEMBLE'");
+      contents = requiredReplace(contents, "&&!c.qaOnly)throw", "&&!c.qaOnly))throw");
+      contents = requiredReplace(contents, " if(typeof source.id", ` if(round3House){
+  if(c.sessionId!==${JSON.stringify(session)}||p.favoriteTeamId!==c.homeTeamId||!Number.isFinite(p.pregameProbability)||p.pregameProbability<0.5||p.pregameProbability>=1||p.pregameMargin<=0||source.id!==${JSON.stringify(slate.forecastSource)})throw Error('PRIOR_SOURCE_REQUIRED');
+  if(source.contextHash!==c.contextHash)throw Error('PRIOR_CONTEXT_MISMATCH');
+  return structuredClone(p);
+ }
+ if(typeof source.id`);
+      contents = requiredReplace(contents, "else {probability=result.probability;", `else {
+   const houseKickoff=chosen.source.kind==='OSF_FCS_ROUND3_HOUSE'&&input.kind==='kickoff';
+   probability=houseKickoff?chosen.pregameProbability:result.probability;
+   if(houseKickoff)trace={...trace,housePregameProbability:probability};
+   `);
+    }
+  }
+  if (relative === 'probability/pipeline.mjs' && round3) {
+    contents = `import {round3HousePrior} from './round3-house.mjs';\n${contents}`;
+    contents = requiredReplace(contents, 'await store.prior(sessionId,c.gameId,c.runId,source.stateVersion)', 'round3HousePrior(source.games.find(game=>game.id===c.gameId),c)');
+    contents = requiredReplace(contents, 'await store.prior(sessionId,g.id,g.runId,source.stateVersion+1)', 'round3HousePrior(g,c)');
   }
   await writeFile(file, contents);
 }
@@ -225,6 +264,28 @@ const games = slate.games.map(({id, kickoffET, network, away, home, forecast}) =
 });
 assert.ok(games.every(game => game.powerReady && game.lifecycle === 'UNLAUNCHED'));
 await writeFile(path.join(output, 'genesis.json'), `${JSON.stringify({session, schema, slug, route, engineVersion, games}, null, 2)}\n`, {mode: 0o600});
+
+if (round3) {
+  const {captureGame} = await import(pathToFileURL(path.join(edge, 'probability/capture.mjs')).href);
+  const {hash} = await import(pathToFileURL(path.join(edge, 'delivery/projection.mjs')).href);
+  const approved = Object.fromEntries(games.map(game => [game.id, {
+    forecastHash: hash(game.houseForecast),
+    contextHash: captureGame(game, {engineVersion}).contextHash,
+  }]));
+  await writeFile(path.join(edge, 'probability/round3-house.mjs'), `import {hash} from '../delivery/projection.mjs';
+const approved = ${JSON.stringify(approved, null, 2)};
+export function round3HousePrior(game, capture) {
+  const forecast = game?.houseForecast;
+  const entry = approved[capture.gameId];
+  if (!entry || game?.id !== capture.gameId || !forecast || hash(forecast) !== entry.forecastHash) return null;
+  return {
+    favoriteTeamId: capture.homeTeamId, otherTeamId: capture.awayTeamId,
+    pregameProbability: forecast.pregamePercent / 100, pregameMargin: forecast.expectedHomeMargin,
+    source: {kind:'OSF_FCS_ROUND3_HOUSE', id:forecast.source, contextHash:entry.contextHash},
+  };
+}
+`);
+}
 
 const staticSource = 'public/v5.1.0';
 if (liveStatsFix) await cp(`${release}/live-stats-ui.mjs`, path.join(ui, 'live-stats-ui.mjs'));
@@ -310,6 +371,9 @@ ${contents}`;
   if (liveStatsFix && (name === 'app.mjs' || name === 'detail-view.mjs')) {
     contents = contents.replaceAll('clock(s.gameLengthClock)', 'gameLength(s.gameLengthClock)');
     contents = `import {gameLength${name === 'app.mjs' ? ',updateDrivePicker' : ''}} from './live-stats-ui.mjs';\n${contents}`;
+  }
+  if (round3 && name === 'detail-view.mjs') {
+    contents = requiredReplace(contents, "p.kind==='pregame'||p.status==='PREGAME'", "p.kind==='pregame'||p.status==='PREGAME'||p.kind==='kickoff'");
   }
   if (liveStatsFix && name === 'detail-view.mjs') {
     const selector = /<label>Drive<select id="drive-filter">[^]*?<\/select><\/label>/;

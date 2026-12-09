@@ -62,16 +62,6 @@ async function refreshDetail() {
     detailRequest?.abort();
     return;
   }
-  const includeHistory = state.tab === 'plays';
-  const selection = JSON.stringify([game, includeHistory, state.generation]);
-  const key = JSON.stringify([selection, state.stateVersion]);
-  if (key === lastDetailKey || detailRequest && detailSelection === selection) return;
-  detailRequest?.abort();
-  const request = new AbortController();
-  detailRequest = request;
-  detailSelection = selection;
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(9000)]);
-  const stillSelected = () => !request.signal.aborted && selected() === game && detailRequest === request;
   // Probability loads separately so its pagination cannot stall live stats.
   if (state.tab === 'overview' && !wpPending.has(game)) {
     const generation = state.generation;
@@ -90,6 +80,16 @@ async function refreshDetail() {
         if(state.generation === generation && selected() === game && state.tab === 'overview') renderRefresh();
       });
   }
+  const includeHistory = state.tab === 'plays';
+  const selection = JSON.stringify([game, includeHistory, state.generation]);
+  const key = JSON.stringify([selection, state.stateVersion]);
+  if (key === lastDetailKey || detailRequest && detailSelection === selection) return;
+  detailRequest?.abort();
+  const request = new AbortController();
+  detailRequest = request;
+  detailSelection = selection;
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(9000)]);
+  const stillSelected = () => !request.signal.aborted && selected() === game && detailRequest === request;
   try {
     const data = await readDetails({session:state.session,game,token:state.token,includeHistory,signal});
     if (!stillSelected()) return;
