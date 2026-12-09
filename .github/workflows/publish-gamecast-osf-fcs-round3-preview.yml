@@ -1,7 +1,7 @@
 name: Publish OSF-FCS Round 3 Preview
 on:
   push:
-    branches: [staging/osf-fcs-round3]
+    branches: [staging/osf-fcs-round3, fix/osf-fcs-quarter-score]
   workflow_dispatch:
 permissions:
   contents: read

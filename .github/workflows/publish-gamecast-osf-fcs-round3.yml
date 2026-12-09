@@ -28,6 +28,10 @@ jobs:
         run: |
           git fetch --depth=1 https://github.com/rgbslb11/Synthcast-Console.git 0b86c0ef6a34a8f71e9469f16ce4d56e999e0538
           OSF_FCS_ROUND=3 node scripts/build-osf-fcs-round1.mjs
+          for round in 1 2; do
+            OSF_FCS_ROUND="$round" OSF_FCS_ROUND_NAV=3 node scripts/build-osf-fcs-round1.mjs
+            find "out/osf-fcs-round$round/pages" -type f ! -name index.html ! -name scoreboard.html -delete
+          done
       - run: node --test tests/osf-fcs/*.test.mjs
       - name: Check OSF-FCS board and Chairman authentication
         run: |
@@ -60,7 +64,7 @@ jobs:
           else
             node scripts/publish-osf-fcs-round1.mjs restore
           fi
-          node scripts/publish-osf-fcs-round1.mjs prepare out/osf-fcs-round3
+          node scripts/publish-osf-fcs-round1.mjs prepare out/osf-fcs-round3 out/osf-fcs-round1 out/osf-fcs-round2
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out/osf-fcs-pages
@@ -88,4 +92,10 @@ jobs:
         run: |
           git fetch --depth=1 https://github.com/rgbslb11/Synthcast-Console.git 0b86c0ef6a34a8f71e9469f16ce4d56e999e0538
           OSF_FCS_ROUND=3 node scripts/build-osf-fcs-round1.mjs
+          for round in 1 2; do
+            OSF_FCS_ROUND="$round" OSF_FCS_ROUND_NAV=3 node scripts/build-osf-fcs-round1.mjs
+            find "out/osf-fcs-round$round/pages" -type f ! -name index.html ! -name scoreboard.html -delete
+          done
       - run: node scripts/publish-osf-fcs-round1.mjs verify out/osf-fcs-round3
+      - run: node scripts/publish-osf-fcs-round1.mjs verify out/osf-fcs-round1
+      - run: node scripts/publish-osf-fcs-round1.mjs verify out/osf-fcs-round2

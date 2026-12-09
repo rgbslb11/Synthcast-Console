@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {cp, mkdir, readFile, readdir, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
-const [mode, output = 'out/osf-fcs-round1', additionalOutput] = process.argv.slice(2);
+const [mode, output = 'out/osf-fcs-round1', ...additionalOutputs] = process.argv.slice(2);
 const baseline = 'out/osf-fcs-pages';
 const site = new URL('https://rgbslb11.github.io/Synthcast-Console/');
 const {route} = JSON.parse(await readFile(path.join(output, 'genesis.json'), 'utf8'));
@@ -58,7 +58,7 @@ if (mode === 'restore') {
   }
   await verify(baseline);
   await cp(path.join(output, 'pages', route), path.join(baseline, route), {recursive: true});
-  if (additionalOutput) {
+  for (const additionalOutput of additionalOutputs) {
     const additional = JSON.parse(await readFile(path.join(additionalOutput, 'genesis.json'), 'utf8'));
     await cp(path.join(additionalOutput, 'pages', additional.route), path.join(baseline, additional.route), {recursive: true});
   }

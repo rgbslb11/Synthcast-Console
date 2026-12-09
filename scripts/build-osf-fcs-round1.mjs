@@ -226,7 +226,9 @@ await cp(`${release}/overtime-reporting.mjs`, path.join(edge, 'reporting/overtim
 if (postseason) await writeFile(path.join(edge, 'runtime/game-timing.mjs'), runtime509('game-timing.mjs'));
 await writeFile(path.join(edge, 'board-query.mjs'),
   (await readFile(`${release}/board-query.mjs`, 'utf8')).replaceAll('osf_fcs_2026_r1', schema)
-    .replace("'homeSeed', g->'homeSeed'", "'homeSeed', g->'homeSeed', 'awaySeed', g->'awaySeed'"));
+    .replace("'homeSeed', g->'homeSeed'", "'homeSeed', g->'homeSeed', 'awaySeed', g->'awaySeed'")
+    .replace("then '{}'::jsonb else", round3 ? "then jsonb_build_object('lineScore', scores.periods) else" : "then '{}'::jsonb else")
+    .replace(') totals from jsonb_each', round3 ? ') totals, jsonb_object_agg(key, value) periods from jsonb_each' : ') totals from jsonb_each'));
 
 const power = Object.fromEntries(teams.map(({name, overall, offense, defense}) => [name, {overall, offense, defense}]));
 await writeFile(path.join(edge, 'runtime/power.mjs'), `export const POWER_SOURCE_VERSION = ${JSON.stringify(slate.ratingsSource)};\nexport const TEAM_POWER = ${JSON.stringify(power, null, 2)};\n`);
@@ -288,6 +290,7 @@ export function round3HousePrior(game, capture) {
 }
 
 const staticSource = 'public/v5.1.0';
+if (round3) await cp(`${release}/public-line-score.mjs`, path.join(ui, 'public-line-score.mjs'));
 if (liveStatsFix) await cp(`${release}/live-stats-ui.mjs`, path.join(ui, 'live-stats-ui.mjs'));
 await writeFile(path.join(ui, 'board-refresh.mjs'), (await readFile(`${release}/board-refresh.mjs`, 'utf8'))
   .replace('board.games.length !== 6', `board.games.length !== ${gameCount}`).replace('Round 1', slate.round));
@@ -359,6 +362,9 @@ for (const file of await files(`${staticSource}/week14`)) {
       .replaceAll('ROUND 1', slate.round.toUpperCase()).replaceAll('gamecast-osf-fcs-round1', `gamecast-osf-fcs-round${round}`);
   }
   if (name === 'app.mjs' && round3) {
+    contents = `import {publicLineScore} from './public-line-score.mjs';\n${contents}`;
+    contents = requiredReplace(contents, "<br>${esc(lifecycle(g)??'Lifecycle unavailable')}</p>", "${publicView?'':`<br>${esc(lifecycle(g)??'Lifecycle unavailable')}`}</p>");
+    contents = requiredReplace(contents, "</div>${s?`<details data-card-details", "</div>${publicView?publicLineScore(g,name,esc,state.expanded.has(g.id)):''}${s?`<details data-card-details");
     contents = `function formatHouseForecast(reference) {
  const f=reference.forecast;
  return ' · '+['${slate.forecastSource}', esc(f.weather), esc(reference.favorite)+' '+f.spread.toFixed(1),
@@ -396,7 +402,7 @@ ${contents}`;
     if (postseason || ['1','3'].includes(process.env.OSF_FCS_ROUND_NAV)) {
       const rounds = round3 || process.env.OSF_FCS_ROUND_NAV === '3' ? [1,2,3] : [1,2];
       const nav = suffix => `<nav class="surface-nav" aria-label="Playoff rounds">${rounds.map(number => {
-        const href = number === round ? './' : `../round-${number}${preview ? '-preview' : ''}/`;
+        const href = number === round ? './' : `../round-${number}${preview && !round3 ? '-preview' : ''}/`;
         return `<a class="button" href="${href}${suffix}"${number === round ? ' aria-current="page"' : ''}>Round ${number}</a>`;
       }).join('')}</nav>`;
       await writeFile(path.join(ui, 'scoreboard.html'), contents.replace('<main ', nav('scoreboard.html') + '<main ').replace('<body>', '<body data-public-scoreboard>').replace('>StatsCenter</a>', '>Scoreboard</a>').replace('<h2>StatsCenter</h2>', '<h2>Live Scoreboard</h2>'));
