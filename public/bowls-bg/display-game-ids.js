@@ -1,0 +1,1 @@
+globalThis.gamecastDisplayGameId = id => id;
