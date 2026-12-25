@@ -4,7 +4,7 @@ import {createSupabaseTransport} from './supabase-rest.mjs';
 import {DatabaseStore} from './database-store.mjs';
 import {createEngineOperations} from './engine-operations.mjs';
 import {createPublicHandler,createChairmanHandler,createSchedulerHandler} from '../security/edge-boundaries.mjs';
-import {sha256,composeDisplayBoard,SecurityError} from '../security/security-core.mjs';
+import {sha256,composeDisplayBoard,SecurityError,ACTIVE_GAME_IDS,LEGACY_GAME_IDS} from '../security/security-core.mjs';
 /** @param {{url?:string,publishableKey?:string,serviceKey?:string,allowedOrigins:string[],schedulerSecret:string,clock?:()=>string,fetchImpl?:typeof fetch,transport?:any,writesEnabled?:()=>boolean}} options */
 export function createReleaseRuntime({url,publishableKey,serviceKey,allowedOrigins,schedulerSecret,clock=()=>new Date().toISOString(),fetchImpl=fetch,transport,writesEnabled=()=>true}){
   const backend=transport??createSupabaseTransport({url,publishableKey,serviceKey,fetchImpl});
@@ -16,7 +16,7 @@ export function createReleaseRuntime({url,publishableKey,serviceKey,allowedOrigi
     // Unlaunched and completed games have no football or GL time to catch up.
     // Keep the outage guard for every live, paused, delayed or editing game.
     if(Number.isSafeInteger(seconds)&&seconds>21600
-      &&draft.state.length===28&&draft.state.every(g=>(g.lifecycle==='UNLAUNCHED'||engine.FINALISH.has(g.lifecycle))&&!g.auto&&!g.onAir))return 0;
+      &&[LEGACY_GAME_IDS.length,ACTIVE_GAME_IDS.length].includes(draft.state.length)&&draft.state.every(g=>(g.lifecycle==='UNLAUNCHED'||engine.FINALISH.has(g.lifecycle))&&!g.auto&&!g.onAir))return 0;
     if(!Number.isSafeInteger(seconds)||seconds<0||seconds>21600)throw new SecurityError('PROGRESSION_INTERVAL_INVALID',409);
     return seconds;
   };

@@ -89,7 +89,11 @@
     if(!r.ok){if(r.status<500)pending=null;if(r.status===401){clearAuth();status('SIGN IN AGAIN');}throw Object.assign(Error(b.error||'Request failed'),{status:r.status});}
     if(b.engine_version&&b.engine_version!=='GC-5.0.9.BG')throw Error('Release identity mismatch');
     if(b.public_slug&&slug&&b.public_slug!==slug)throw Error('Session identity mismatch');
-    if(Array.isArray(b.state)&&(b.state.length!==28||new Set(b.state.map(g=>g.id)).size!==28))throw Error('Board count mismatch');
+    if(Array.isArray(b.state)){
+      const count=b.state.length,expectedIds=Array.from({length:[28,30].includes(count)?count:0},(_,i)=>'BG'+String(i+1).padStart(4,'0'));
+      if(![28,30].includes(count)||(b.active_game_count!==undefined&&b.active_game_count!==count)
+         ||new Set(b.state.map(g=>g.id)).size!==count||expectedIds.some(id=>!b.state.some(g=>g.id===id)))throw Error('Board count mismatch');
+    }
     if(mutating){pending=null;const button=document.getElementById('retryRequest');if(button)button.hidden=true;}return b;
   };
   globalThis.gamecastRetryPending=async()=>{

@@ -1,0 +1,128 @@
+-- Generated using the exact BG initialGame routine + unchanged R5 rating inputs.
+-- After approval and compatible runtime/UI deployment ONLY; no existing game is reset.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+DO $bg_amendment$
+DECLARE
+  current_session gamecast_bg.sessions%rowtype;
+  approved jsonb := $bg_addition$__BG_APPROVED_STATES__$bg_addition$::jsonb;
+  evidence jsonb := $bg_evidence$__BG_EVIDENCE__$bg_evidence$::jsonb;
+  target_slug text := '__BG_SESSION_SLUG__';
+  expected_legacy text[] := ARRAY(SELECT 'BG'||lpad(n::text,4,'0') FROM generate_series(1,28) n);
+  expected_amended text[] := ARRAY(SELECT 'BG'||lpad(n::text,4,'0') FROM generate_series(1,30) n);
+  stored_ids text[];
+  candidate jsonb;
+  retained jsonb;
+  prior_count int;
+  imported_audit boolean;
+  next_version bigint;
+BEGIN
+  -- Lock in the same order as commit_state. Do not interrupt any football,
+  -- clock, manual operation or scheduled launch.
+  PERFORM 1 FROM gamecast_bg.release_control WHERE singleton FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'BG release control missing'; END IF;
+  SELECT * INTO STRICT current_session FROM gamecast_bg.sessions WHERE public_slug=target_slug FOR UPDATE;
+  IF current_session.week_key<>'2026-27-BG'
+     OR current_session.engine_version<>'GC-5.0.9.BG'
+     OR current_session.data_version<>'OSF-BG-R5-W15' THEN
+    RAISE EXCEPTION 'Foreign session/release/ratings rejected';
+  END IF;
+  IF jsonb_typeof(approved)<>'array' OR jsonb_array_length(approved)<>2 OR
+    (SELECT array_agg(g->>'id' ORDER BY ord) FROM jsonb_array_elements(approved) WITH ORDINALITY AS a(g,ord))
+    IS DISTINCT FROM ARRAY['BG0029','BG0030'] THEN
+    RAISE EXCEPTION 'Exactly two canonical amendment games required';
+  END IF;
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements(approved) g WHERE
+       g->>'gameType' IS DISTINCT FROM 'BOWL'
+    OR g->>'neutral' IS DISTINCT FROM 'true'
+    OR g->>'qaOnly' IS DISTINCT FROM 'false'
+    OR g->>'powerReady' IS DISTINCT FROM 'true'
+    OR g->>'powerSourceVersion' IS DISTINCT FROM current_session.data_version
+    OR g->>'lifecycle' IS DISTINCT FROM 'UNLAUNCHED'
+    OR g->>'activity' IS DISTINCT FROM 'UPCOMING'
+    OR g->>'auto' IS DISTINCT FROM 'false'
+    OR g->>'onAir' IS DISTINCT FROM 'false'
+    OR g->>'seedLocked' IS DISTINCT FROM 'false'
+    OR g->>'runNumber' IS DISTINCT FROM '1'
+    OR g->>'glSeconds' IS DISTINCT FROM '0'
+    OR g->>'quarterLengthSeconds' IS DISTINCT FROM '600'
+    OR g#>>'{deadman,status}' IS DISTINCT FROM 'UNARMED'
+    OR g->>'launchedAt' IS NOT NULL OR g->>'completedAt' IS NOT NULL
+    OR g->'history' IS DISTINCT FROM '[]'::jsonb
+    OR g->'runHistory' IS DISTINCT FROM '[]'::jsonb
+    OR (g->>'kickoffOrder')::int IS DISTINCT FROM right(g->>'id',4)::int
+    OR (g->>'carriageOrder')::int IS DISTINCT FROM right(g->>'id',4)::int) THEN
+    RAISE EXCEPTION 'Invalid initial state, ratings, timing or identity';
+  END IF;
+  prior_count := jsonb_array_length(current_session.state);
+  SELECT array_agg(g->>'id' ORDER BY ord) INTO stored_ids
+    FROM jsonb_array_elements(current_session.state) WITH ORDINALITY AS a(g,ord);
+  SELECT EXISTS(SELECT 1 FROM gamecast_bg.events WHERE session_id=current_session.session_id
+      AND event_type='V508_SLATE_AMENDMENT' AND payload @> evidence) INTO imported_audit;
+  -- Retrying a completed import is a true no-op; identity, approved schedule and
+  -- frozen ratings must still match. Do not compare later football-state changes.
+  IF prior_count=30 THEN
+    IF stored_ids IS DISTINCT FROM expected_amended OR NOT imported_audit OR EXISTS(
+      SELECT 1 FROM jsonb_array_elements(approved) new_game
+      CROSS JOIN LATERAL (SELECT g FROM jsonb_array_elements(current_session.state) g
+                         WHERE g->>'id'=new_game->>'id') old
+      CROSS JOIN UNNEST(ARRAY['bowl','away','home','awayRecord','homeRecord','awayConferenceRecord','homeConferenceRecord','kickoffZulu','date','kickoff','network','gameType','neutral','venueName','kickoffOrder','carriageOrder','awayPower','homePower','powerSourceVersion']) k
+      WHERE old.g->k IS DISTINCT FROM new_game->k
+    ) THEN RAISE EXCEPTION 'Existing 30-game board differs from approved amendment'; END IF;
+    RAISE NOTICE 'Amendment already committed; no duplicate records.';
+    RETURN;
+  END IF;
+  IF prior_count<>28 OR stored_ids IS DISTINCT FROM expected_legacy OR imported_audit THEN
+    RAISE EXCEPTION 'Unexpected predecessor state or prior rolled-back amendment';
+  END IF;
+  IF (SELECT count(*) FROM gamecast_bg.sessions)<>1 THEN
+    RAISE EXCEPTION 'Unexpected additional BG sessions; revalidate target';
+  END IF;
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements(current_session.state) g
+    WHERE g->>'lifecycle' IN ('ACTIVE','EDIT','DELAY') OR g->>'auto'='true'
+       OR g->>'onAir'='true' OR
+       (g->>'lifecycle'='UNLAUNCHED' AND (
+         g#>>'{deadman,status}'='BLOCKED' OR
+         (g#>>'{deadman,status}'='ARMED' AND
+           COALESCE((g#>>'{deadman,dueZulu}')::timestamptz,'-infinity'::timestamptz) <= clock_timestamp()+interval '30 minutes')
+       ))) THEN
+    RAISE EXCEPTION 'BLOCKED: BG live/edit/delay or next automation trigger within 30 minutes';
+  END IF;
+  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(current_session.state) g
+    WHERE g->>'id'='BG0012' AND g->>'bowl'='Hawaii Bowl'
+      AND g->>'lifecycle' IN ('FINAL_PENDING','LOCKED','READY','FINAL') AND g->>'activity'='FINAL') THEN
+    RAISE EXCEPTION 'BLOCKED: Chairman requires Hawaii Bowl final before activation';
+  END IF;
+  IF EXISTS(SELECT 1 FROM jsonb_array_elements(approved) g WHERE
+    (g->>'kickoffZulu')::timestamptz<=clock_timestamp()) THEN
+    RAISE EXCEPTION 'An approved kickoff has passed; Chairman review required';
+  END IF;
+  IF EXISTS(SELECT 1 FROM gamecast_bg.final_snapshots WHERE game_id IN ('BG0029','BG0030'))
+     OR EXISTS(SELECT 1 FROM gamecast_bg.events WHERE session_id=current_session.session_id AND game_id IN ('BG0029','BG0030')) THEN
+    RAISE EXCEPTION 'Amendment ID collision with preserved evidence';
+  END IF;
+  candidate := current_session.state || approved;
+  IF jsonb_array_length(candidate)<>30 OR
+      (SELECT count(DISTINCT team) FROM (
+        SELECT g#>>'{away,name}' team FROM jsonb_array_elements(candidate) g
+        UNION ALL SELECT g#>>'{home,name}' FROM jsonb_array_elements(candidate) g
+      ) teams)<>60 THEN
+    RAISE EXCEPTION 'Candidate count or unique team assignment mismatch';
+  END IF;
+  SELECT jsonb_agg(g ORDER BY ord) INTO retained
+    FROM jsonb_array_elements(candidate) WITH ORDINALITY AS a(g,ord) WHERE ord<=28;
+  IF retained IS DISTINCT FROM current_session.state THEN
+    RAISE EXCEPTION 'Previous game state changed';
+  END IF;
+  next_version := current_session.state_version + 1;
+  UPDATE gamecast_bg.sessions SET state=candidate,state_version=next_version,updated_at=clock_timestamp()
+    WHERE session_id=current_session.session_id AND state_version=current_session.state_version;
+  IF NOT FOUND THEN RAISE EXCEPTION 'State version conflict'; END IF;
+  -- Deliberately do not touch last_advanced_at, owner, slug, ratings version or previous events/requests.
+  INSERT INTO gamecast_bg.events(session_id,state_version,event_sequence,event_type,game_id,actor_id,payload)
+    VALUES(current_session.session_id,next_version,0,'V508_SLATE_AMENDMENT',NULL,
+      'MAINTENANCE_BG_SLATE30', evidence || jsonb_build_object('previous_games',28,'game_count',30,'previous_state_version',current_session.state_version));
+  RAISE NOTICE '28 previous games preserved; 2 unlaunched games appended.';
+END
+$bg_amendment$;
+COMMIT;

@@ -1,4 +1,4 @@
-import {SecurityError,requireSessionSlug,requireExpectedVersion,requireIdempotencyKey,sha256,persistedRead,publicGame,composeDisplayBoard,ACTIVE_GAME_IDS} from '../security/security-core.mjs';
+import {SecurityError,requireSessionSlug,requireExpectedVersion,requireIdempotencyKey,sha256,persistedRead,publicGame,composeDisplayBoard,activeIdsForSize} from '../security/security-core.mjs';
 import {checkCommandPreconditions,withTokens} from './command-preconditions.mjs';
 const one=rows=>Array.isArray(rows)?rows[0]:rows;
 const secrets=new Set(['seedHex','rngState','coinTossAudit','history','runHistory','pendingPlay','pendingRandom','operatorToken','operator_token','operator_token_hash','schedulerSecret','editSnapshot','awayPower','homePower','endgameOffensiveTimeoutTeam']);
@@ -13,7 +13,8 @@ function weatherChangeAllowedForPurge(old,next,events){
   return sha256(config(old.weather))===sha256(config(next.weather))&&events.some(event=>event?.type==='V508_PURGE_NEW_SEED'&&event?.gameId===old.id);
 }
 export function validateCommit(before,draft,events){
-  if(draft.state.length!==28||draft.state.some((g,i)=>g.id!==ACTIVE_GAME_IDS[i]))throw new SecurityError('ACTIVE_IDENTITY_INVALID',400);
+  const expectedIds=activeIdsForSize(before.state.length);
+  if(draft.state.length!==expectedIds.length||draft.state.some((g,i)=>g.id!==expectedIds[i]))throw new SecurityError('ACTIVE_IDENTITY_INVALID',400);
   composeDisplayBoard(draft.finals,draft.state);
   for(const k of ['sessionId','publicSlug','ownerUserId','weekKey','engineVersion','dataVersion','stateVersion'])if(before[k]!==draft[k])throw new SecurityError('SESSION_IDENTITY_CHANGED',409);
   if(sha256(before.finals)!==sha256(draft.finals))throw new SecurityError('IMMUTABLE_FINALS_CHANGED',409);
@@ -34,7 +35,7 @@ export class DatabaseStore{
   async read(slug,{operator=false}={}){
     const session=await this.snapshot(slug),out=persistedRead(session,{operator});
     out.state=out.state.map(g=>operator?withTokens(g,chairmanGame(g)):publicGame(g));out.master_zulu=this.clock();out.operator=operator;out.data_version=session.dataVersion;
-    out.governance={games:28,active_games:28,power_ready:session.state.filter(g=>g.powerReady).length,power_pending:session.state.filter(g=>!g.powerReady).length};
+    out.governance={games:session.state.length,active_games:session.state.length,power_ready:session.state.filter(g=>g.powerReady).length,power_pending:session.state.filter(g=>!g.powerReady).length};
     return out;
   }
   response(row,finals,operator){

@@ -6,7 +6,14 @@ export const MAX_JSON_BYTES=64*1024;
 export const SESSION_RE=/^bg509-[a-f0-9]{16}$/;
 export const IDEMPOTENCY_RE=/^[A-Za-z0-9._~-]{16,128}$/;
 export const FINAL_GAME_IDS=Object.freeze([]);
-export const ACTIVE_GAME_IDS=Object.freeze(["BG0001","BG0002","BG0003","BG0004","BG0005","BG0006","BG0007","BG0008","BG0009","BG0010","BG0011","BG0012","BG0013","BG0014","BG0015","BG0016","BG0017","BG0018","BG0019","BG0020","BG0021","BG0022","BG0023","BG0024","BG0025","BG0026","BG0027","BG0028"]);
+export const LEGACY_GAME_IDS=Object.freeze(["BG0001","BG0002","BG0003","BG0004","BG0005","BG0006","BG0007","BG0008","BG0009","BG0010","BG0011","BG0012","BG0013","BG0014","BG0015","BG0016","BG0017","BG0018","BG0019","BG0020","BG0021","BG0022","BG0023","BG0024","BG0025","BG0026","BG0027","BG0028"]);
+// Stable release-local identities: existing 28 persisted positions are never renumbered.
+export const ACTIVE_GAME_IDS=Object.freeze([...LEGACY_GAME_IDS,'BG0029','BG0030']);
+export function activeIdsForSize(size){
+  if(size===LEGACY_GAME_IDS.length)return LEGACY_GAME_IDS;
+  if(size===ACTIVE_GAME_IDS.length)return ACTIVE_GAME_IDS;
+  throw new SecurityError('ACTIVE_GAME_COUNT_INVALID',504);
+}
 export const CANONICAL_GAME_IDS=ACTIVE_GAME_IDS;
 export const PRIVATE_GAME_KEYS=new Set([
   'seedHex','rngState','history','runHistory','coinTossAudit','pendingRandom',
@@ -77,16 +84,21 @@ export function publicGame(game){
 
 export function composeDisplayBoard(finals,active){
   if(!Array.isArray(finals)||finals.length!==0)throw new SecurityError('FINAL_SNAPSHOT_COUNT_INVALID',504);
-  if(!Array.isArray(active)||active.length!==28)throw new SecurityError('ACTIVE_GAME_COUNT_INVALID',504);
+  if(!Array.isArray(active))throw new SecurityError('ACTIVE_GAME_COUNT_INVALID',504);
+  const expectedIds=activeIdsForSize(active.length);
   for(const game of finals){
     if(game?.lifecycle!=='READY'||game?.activity!=='FINAL'||game?.immutableFinal!==true)throw new SecurityError('FINAL_SNAPSHOT_INVALID',504);
   }
   const combined=[...structuredClone(finals),...structuredClone(active)];
-  if(new Set(combined.map(game=>game?.id)).size!==28)throw new SecurityError('BOARD_GAME_IDENTITY_INVALID',504);
-  if(new Set(combined.map(game=>game?.kickoffOrder)).size!==28)throw new SecurityError('BOARD_ORDER_INVALID',504);
+  if(new Set(combined.map(game=>game?.id)).size!==expectedIds.length)throw new SecurityError('BOARD_GAME_IDENTITY_INVALID',504);
+  if(new Set(combined.map(game=>game?.kickoffOrder)).size!==expectedIds.length)throw new SecurityError('BOARD_ORDER_INVALID',504);
   const ordered=combined.sort((a,b)=>a.kickoffOrder-b.kickoffOrder||String(a.id).localeCompare(String(b.id)));
-  if(ordered.some((game,index)=>game?.id!==CANONICAL_GAME_IDS[index]||game?.kickoffOrder!==index+1))throw new SecurityError('BOARD_CANONICAL_IDENTITY_INVALID',504);
-  return ordered;
+  if(ordered.some((game,index)=>game?.id!==expectedIds[index]||game?.kickoffOrder!==index+1))throw new SecurityError('BOARD_CANONICAL_IDENTITY_INVALID',504);
+  // Persisted identity order is independent of chronological presentation. Existing
+  // 28-game receipts stay exactly as before; newly appended games appear at kickoff.
+  if(expectedIds===LEGACY_GAME_IDS)return ordered;
+  if(ordered.some(g=>!Number.isFinite(Date.parse(g.kickoffZulu))))throw new SecurityError('BOARD_KICKOFF_INVALID',504);
+  return ordered.sort((a,b)=>Date.parse(a.kickoffZulu)-Date.parse(b.kickoffZulu)||a.kickoffOrder-b.kickoffOrder);
 }
 
 export function persistedRead(session,{operator=false}={}){

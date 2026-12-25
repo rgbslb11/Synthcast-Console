@@ -155,7 +155,7 @@ alter table gamecast_bg.sessions add constraint sessions_public_slug_check CHECK
 
 alter table gamecast_bg.sessions add constraint sessions_public_slug_key UNIQUE (public_slug);
 
-alter table gamecast_bg.sessions add constraint sessions_state_check CHECK (((jsonb_typeof(state) = 'array'::text) AND (jsonb_array_length(state) = 28)));
+alter table gamecast_bg.sessions add constraint sessions_state_check CHECK (((jsonb_typeof(state) = 'array'::text) AND (jsonb_array_length(state) IN (28,30))));
 
 alter table gamecast_bg.sessions add constraint sessions_state_version_check CHECK ((state_version >= 1));
 
@@ -218,13 +218,13 @@ begin
   if p_expected_version is null or p_expected_version < 1 then raise exception 'version required'; end if;
   if p_idempotency_key !~ '^[A-Za-z0-9._~-]{16,128}$' then raise exception 'invalid idempotency key'; end if;
   if p_request_hash !~ '^[a-f0-9]{64}$' then raise exception 'invalid request hash'; end if;
-  if p_state is null or jsonb_typeof(p_state) <> 'array' or jsonb_array_length(p_state) <> 28 then raise exception 'active state count mismatch'; end if;
-  if (select count(distinct game->>'id') from jsonb_array_elements(p_state) game) <> 28 then raise exception 'active game identity mismatch'; end if;
-  if (select count(distinct (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game) <> 28 then
+  if p_state is null or jsonb_typeof(p_state) <> 'array' or jsonb_array_length(p_state) not in (28,30) then raise exception 'active state count mismatch'; end if;
+  if (select count(distinct game->>'id') from jsonb_array_elements(p_state) game) <> jsonb_array_length(p_state) then raise exception 'active game identity mismatch'; end if;
+  if (select count(distinct (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game) <> jsonb_array_length(p_state) then
     raise exception 'active kickoff order mismatch';
   end if;
   if (select array_agg(game->>'id' order by (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game)
-     <> array['BG0001','BG0002','BG0003','BG0004','BG0005','BG0006','BG0007','BG0008','BG0009','BG0010','BG0011','BG0012','BG0013','BG0014','BG0015','BG0016','BG0017','BG0018','BG0019','BG0020','BG0021','BG0022','BG0023','BG0024','BG0025','BG0026','BG0027','BG0028']::text[] then
+     <> (case when jsonb_array_length(p_state)=28 then array['BG0001','BG0002','BG0003','BG0004','BG0005','BG0006','BG0007','BG0008','BG0009','BG0010','BG0011','BG0012','BG0013','BG0014','BG0015','BG0016','BG0017','BG0018','BG0019','BG0020','BG0021','BG0022','BG0023','BG0024','BG0025','BG0026','BG0027','BG0028']::text[] else array['BG0001','BG0002','BG0003','BG0004','BG0005','BG0006','BG0007','BG0008','BG0009','BG0010','BG0011','BG0012','BG0013','BG0014','BG0015','BG0016','BG0017','BG0018','BG0019','BG0020','BG0021','BG0022','BG0023','BG0024','BG0025','BG0026','BG0027','BG0028','BG0029','BG0030']::text[] end) then
     raise exception 'active game identity/order mismatch';
   end if;
   if p_events is null or jsonb_typeof(p_events) <> 'array' or jsonb_array_length(p_events) = 0 then raise exception 'audit events required'; end if;
@@ -319,13 +319,13 @@ begin
   if p_data_version <> 'OSF-BG-R5-W15' then raise exception 'data version mismatch'; end if;
   if p_idempotency_key !~ '^[A-Za-z0-9._~-]{16,128}$' then raise exception 'invalid idempotency key'; end if;
   if p_request_hash !~ '^[a-f0-9]{64}$' then raise exception 'invalid request hash'; end if;
-  if p_state is null or jsonb_typeof(p_state) <> 'array' or jsonb_array_length(p_state) <> 28 then raise exception 'active state count mismatch'; end if;
-  if (select count(distinct game->>'id') from jsonb_array_elements(p_state) game) <> 28 then raise exception 'active game identity mismatch'; end if;
-  if (select count(distinct (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game) <> 28 then
+  if p_state is null or jsonb_typeof(p_state) <> 'array' or jsonb_array_length(p_state) <> 30 then raise exception 'active state count mismatch'; end if;
+  if (select count(distinct game->>'id') from jsonb_array_elements(p_state) game) <> 30 then raise exception 'active game identity mismatch'; end if;
+  if (select count(distinct (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game) <> 30 then
     raise exception 'active kickoff order mismatch';
   end if;
   if (select array_agg(game->>'id' order by (game->>'kickoffOrder')::integer) from jsonb_array_elements(p_state) game)
-     <> array['BG0001','BG0002','BG0003','BG0004','BG0005','BG0006','BG0007','BG0008','BG0009','BG0010','BG0011','BG0012','BG0013','BG0014','BG0015','BG0016','BG0017','BG0018','BG0019','BG0020','BG0021','BG0022','BG0023','BG0024','BG0025','BG0026','BG0027','BG0028']::text[] then
+     <> array['BG0001','BG0002','BG0003','BG0004','BG0005','BG0006','BG0007','BG0008','BG0009','BG0010','BG0011','BG0012','BG0013','BG0014','BG0015','BG0016','BG0017','BG0018','BG0019','BG0020','BG0021','BG0022','BG0023','BG0024','BG0025','BG0026','BG0027','BG0028','BG0029','BG0030']::text[] then
     raise exception 'active game identity/order mismatch';
   end if;
   if (select count(*) from gamecast_bg.final_snapshots) <> 0 then raise exception 'Week 14 must not import Week 7 finals'; end if;
@@ -351,7 +351,7 @@ begin
   );
   insert into gamecast_bg.events(session_id,state_version,event_type,game_id,actor_id,payload)
   values (new_session_id,1,'V508_SESSION_CREATE',null,p_owner_user_id::text,
-          jsonb_build_object('data_version',p_data_version,'game_count',28));
+          jsonb_build_object('data_version',p_data_version,'game_count',30));
   insert into gamecast_bg.creation_requests(actor_id,idempotency_key,request_hash,response)
   values (p_owner_user_id,p_idempotency_key,p_request_hash,created_response);
   response := created_response; replayed := false; return next;

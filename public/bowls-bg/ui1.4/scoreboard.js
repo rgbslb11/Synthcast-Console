@@ -127,7 +127,10 @@
       if(!r.ok)throw new Error(data.error||'HTTP '+r.status);
       if(data.public_slug!==slug||data.week_key!=='2026-27-BG'||data.engine_version!=='GC-5.0.9.BG'
           || !Number.isSafeInteger(data.state_version))throw new Error('Session identity mismatch');
-      if(!Array.isArray(data.state) || data.state.length!==28 || new Set(data.state.map(g=>g.id)).size!==28
+      const expected=data.active_game_count;
+      const expectedIds=Array.from({length:[28,30].includes(expected)?expected:0},(_,i)=>'BG'+String(i+1).padStart(4,'0'));
+      if(![28,30].includes(expected) || !Array.isArray(data.state) || data.state.length!==expected || new Set(data.state.map(g=>g.id)).size!==expected
+          || expectedIds.some(id=>!data.state.some(g=>g.id===id))
           || data.state.some(g=>!/^BG\d{4}$/.test(g.id)||g.gameType!=='BOWL'
             || !Number.isFinite(Date.parse(g.kickoffZulu))))throw new Error('Game slate mismatch');
       if(data.state_version>=version){games=data.state;version=data.state_version;}

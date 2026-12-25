@@ -10,7 +10,7 @@ function validateEdit(p,g){
 }
 export function createEngineOperations({engine,clock=()=>new Date().toISOString()}){
   async function executeCommand(draft,body){
-    if(body.command==='deadman_batch'){const p=body.payload??{},ids=p.ids;if(!Array.isArray(ids)||!ids.length||ids.length>28||new Set(ids).size!==ids.length||!['arm','disarm'].includes(p.operation))throw new SecurityError('DEADMAN_SELECTION_INVALID',400);const events=[];for(const id of ids){const result=await executeCommand(draft,{id,command:p.operation==='arm'?'deadman_arm':'deadman_disarm',payload:p.config??{}});events.push(...result.events);}return {events};}
+    if(body.command==='deadman_batch'){const p=body.payload??{},ids=p.ids;if(!Array.isArray(ids)||!ids.length||ids.length>draft.state.length||new Set(ids).size!==ids.length||!['arm','disarm'].includes(p.operation))throw new SecurityError('DEADMAN_SELECTION_INVALID',400);const events=[];for(const id of ids){const result=await executeCommand(draft,{id,command:p.operation==='arm'?'deadman_arm':'deadman_disarm',payload:p.config??{}});events.push(...result.events);}return {events};}
     const g=draft.state.find(g=>g.id===body.id);if(!g)throw new SecurityError('GAME_NOT_FOUND',404);
     const c=body.command,p=body.payload??{},stamp=clock(),event={type:'V508_'+String(c).toUpperCase(),gameId:g.id,payload:{masterZulu:stamp,runId:g.runId}};
     if(c==='quarter_length'){
@@ -72,7 +72,7 @@ export function createEngineOperations({engine,clock=()=>new Date().toISOString(
   async function advance(draft,body){
     const seconds=integer(body.seconds,0,21600),stamp=clock(),prior=Object.fromEntries(draft.state.map(g=>[g.id,g.history.length]));
     draft.state=engine.project(draft.state,seconds);
-    const events=[{type:'V508_ADVANCE',gameId:null,payload:{seconds,activeGames:28,masterZulu:stamp}}];
+    const events=[{type:'V508_ADVANCE',gameId:null,payload:{seconds,activeGames:draft.state.length,masterZulu:stamp}}];
     for(const g of draft.state){
       const change=body.deadmanHoldIds?.includes(g.id)?null:deadmanTick(g,stamp);
       if(change?.action==='AUTONOMOUS_LAUNCH'){await weather.lockWeather(g,stamp);engine.ensureOpeningToss(g);events.push({type:'V508_DEADMAN_LAUNCH',gameId:g.id,payload:{weatherSnapshotId:g.weather.snapshotId,masterZulu:stamp}});}

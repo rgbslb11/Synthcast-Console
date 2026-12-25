@@ -1,6 +1,6 @@
 import {
   SecurityError,requireAllowedOrigin,requireMethod,parseJsonObject,requireSessionSlug,
-  requireIdempotencyKey,requireExpectedVersion,requireChairman,verifySchedulerSignature
+  requireIdempotencyKey,requireExpectedVersion,requireChairman,verifySchedulerSignature,ACTIVE_GAME_IDS
 } from './security-core.mjs';
 
 const headers=(origin='')=>({
@@ -18,7 +18,7 @@ export function createPublicHandler({allowedOrigins,store}){
       if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers(origin),'access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'content-type'}});
       requireMethod(req.method,['GET']);
       const url=new URL(req.url),action=url.searchParams.get('api');
-      if(action==='health')return json({engine_version:'GC-5.0.9.BG',week_key:'2026-27-BG',activation_inputs_ready:true,immutable_finals_ready:true,release_scope:'BOWL_RELEASE',canonical_games:28,active_games:28,immutable_finals_required:0},200,origin);
+      if(action==='health')return json({engine_version:'GC-5.0.9.BG',week_key:'2026-27-BG',activation_inputs_ready:true,immutable_finals_ready:true,release_scope:'BOWL_RELEASE',canonical_games:ACTIVE_GAME_IDS.length,active_games:ACTIVE_GAME_IDS.length,immutable_finals_required:0},200,origin);
       if(action!=='read')throw new SecurityError('UNSUPPORTED_ACTION',400);
       return json(await store.read(requireSessionSlug(url.searchParams.get('session'))),200,origin);
     }catch(error){return failure(error,origin);}
