@@ -1,0 +1,8 @@
+{
+  "scope": "Node DOM/canvas-stub interaction check only; no browser rendering, mobile or live API test.",
+  "fixtures": 12,
+  "modeTransitions": 24,
+  "invalidSelectionCleared": true,
+  "uniqueIds": 11,
+  "status": "PASS"
+}
