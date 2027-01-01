@@ -1,0 +1,700 @@
+{
+  "status": "DRAFT_FOR_CHAIRMAN_APPROVAL",
+  "releaseId": "5.0.9_NCG",
+  "operationalId": "GC-5.0.9.NCG",
+  "gameplayLineage": "GC-CCG-V5.0.9-RC1",
+  "contractVersion": "GC-NCG-1",
+  "sourceVersion": "GC-NCG-SOURCE-1",
+  "deliveryVersion": "GC-NCG-DELIVERY-1",
+  "wpVersion": "GC-NCG-WP-1",
+  "legacyContract": "GC-STATS-1",
+  "definition": "Machine-readable inventory and envelope draft, not a deployed API or an executable schema validator. Same field names in different groups are separate requirements.",
+  "cardinality": {
+    "games": 1,
+    "teams": 2,
+    "ratingValues": 6,
+    "legacyRequirements": 69,
+    "groups": {
+      "scoreboard": 17,
+      "teamStatistics": 27,
+      "playAttributes": 22,
+      "possessionFeatures": 2,
+      "probabilityFeatures": 1
+    }
+  },
+  "identity": {
+    "environment": "QA|PROD",
+    "sessionId": "opaque UUID",
+    "publicSlug": "isolated namespace",
+    "gameId": "approved canonical manifest ID",
+    "runId": "immutable originating run",
+    "inputRevision": "integer",
+    "inputHash": "sha256 canonical JSON",
+    "stateRevision": "monotonic int >=1",
+    "eventSequence": "monotonic per session int >=1",
+    "sourceOrdinal": "int >=0 within revision",
+    "committedAt": "ISO-8601 UTC"
+  },
+  "availability": [
+    "NOT_STARTED",
+    "AVAILABLE",
+    "UPDATING",
+    "BLOCKED"
+  ],
+  "eventKinds": [
+    "SIM_SCORE",
+    "RESOLVED_PLAY",
+    "TIMING",
+    "PERIOD_TRANSITION",
+    "CONTROL",
+    "CORRECTION",
+    "RUN_TRANSITION",
+    "CHECKPOINT"
+  ],
+  "categories": [
+    "RUN",
+    "FUMBLE_LOST",
+    "SACK",
+    "KNEEL",
+    "COMPLETE",
+    "INCOMPLETE",
+    "INTERCEPTION",
+    "PUNT",
+    "FIELD_GOAL",
+    "EXTRA_POINT",
+    "TWO_POINT_TRY"
+  ],
+  "sourceEventRequired": [
+    "schemaVersion",
+    "releaseId",
+    "sessionId",
+    "gameId",
+    "originRunId",
+    "stateRevision",
+    "sourceOrdinal",
+    "eventSequence",
+    "kind",
+    "committedAt",
+    "payload",
+    "payloadHash"
+  ],
+  "snapshotRequired": [
+    "releaseId",
+    "sessionId",
+    "gameId",
+    "runId",
+    "inputRevision",
+    "inputHash",
+    "engineLineage",
+    "contractVersion",
+    "stateRevision",
+    "eventHighWatermark",
+    "sourceCommittedAt",
+    "lifecycle",
+    "scoreboard",
+    "availability",
+    "projectionWatermarks",
+    "provenance"
+  ],
+  "additiveFields": [
+    "teamLogos",
+    "periodPhase",
+    "overtimeRound",
+    "overtimeSeries",
+    "overtimePhase",
+    "tryKind",
+    "scoringTeam",
+    "preBoundary",
+    "postBoundary",
+    "playEndpointAvailability",
+    "sourceEventSequence",
+    "originRunId",
+    "continuationParent",
+    "commandReceipt",
+    "schedulerHeartbeat",
+    "observedThroughCursor",
+    "modelId",
+    "calibrationStatus"
+  ],
+  "permissions": {
+    "public": "GET/OPTIONS only, safe derived projection; no private operator/control records",
+    "chairman": "authenticated, active, NCG role and session grant",
+    "scheduler": "signed scoped server-only",
+    "forbiddenPublic": [
+      "seedHex",
+      "rngState",
+      "pendingPlay",
+      "coinToss seed",
+      "private runHistory",
+      "service credentials",
+      "raw engine history",
+      "editSnapshot",
+      "private weather audit",
+      "private rating inputs"
+    ]
+  },
+  "groups": {
+    "scoreboard": [
+      {
+        "index": 1,
+        "name": "noTeamLogos",
+        "type": "boolean",
+        "unitOrMeaning": "legacy compatibility; approved team logos additive",
+        "phase1": "ADAPT",
+        "source": "Legacy constant true; NCG needs explicitly approved logo asset/identity mapping. Keep this legacy row in crosswalk, not as a requirement to remove logos."
+      },
+      {
+        "index": 2,
+        "name": "awayTeamAndRecords",
+        "type": "object | null",
+        "unitOrMeaning": "team ID/name/entering record",
+        "phase1": "DIRECT",
+        "source": "game.away.name/record, entering-game manifest; blank record BLOCKED."
+      },
+      {
+        "index": 3,
+        "name": "homeTeamAndRecords",
+        "type": "object | null",
+        "unitOrMeaning": "team ID/name/entering record",
+        "phase1": "DIRECT",
+        "source": "game.home.name/record, entering-game manifest; blank record BLOCKED."
+      },
+      {
+        "index": 4,
+        "name": "awayTimeouts",
+        "type": "integer | null",
+        "unitOrMeaning": "TO count 0–3 regulation/0–1 OT",
+        "phase1": "DIRECT",
+        "source": "game.awayTimeouts; regulation 0–3 and OT 0–1; per-event observation needs capture."
+      },
+      {
+        "index": 5,
+        "name": "homeTimeouts",
+        "type": "integer | null",
+        "unitOrMeaning": "TO count 0–3 regulation/0–1 OT",
+        "phase1": "DIRECT",
+        "source": "game.homeTimeouts; same constraints, separate value."
+      },
+      {
+        "index": 6,
+        "name": "possession",
+        "type": "enum | null",
+        "unitOrMeaning": "away/home, canonical identity",
+        "phase1": "ADAPT",
+        "source": "game.possession (0 away, 1 home, null prelaunch); old adapter nulls OT. Preserve OT series/try context."
+      },
+      {
+        "index": 7,
+        "name": "period",
+        "type": "string",
+        "unitOrMeaning": "1,2,3,4,OT,2OT,…",
+        "phase1": "DIRECT",
+        "source": "game.activePeriod; 1–4, OT, 2OT…; never pendingPeriod=0/-1."
+      },
+      {
+        "index": 8,
+        "name": "scoreboardClock",
+        "type": "integer | null",
+        "unitOrMeaning": "seconds remaining; OT untimed",
+        "phase1": "DIRECT",
+        "source": "game.scoreboardSeconds; seconds remaining, OT untimed (display OT rather than a countdown)."
+      },
+      {
+        "index": 9,
+        "name": "downDistance",
+        "type": "object | null",
+        "unitOrMeaning": "down integer 1–4, distance yards",
+        "phase1": "ADAPT",
+        "source": "game.down and game.distance; old OT adapter blocks despite authoritative series and try state. Display try separately."
+      },
+      {
+        "index": 10,
+        "name": "fieldPosition",
+        "type": "number | null",
+        "unitOrMeaning": "offense-relative yards",
+        "phase1": "ADAPT",
+        "source": "game.fieldPos = offense-relative yards from own goal; map OWN/OPP and OT field; midpoint 50."
+      },
+      {
+        "index": 11,
+        "name": "scheduledKickoff",
+        "type": "string | null",
+        "unitOrMeaning": "UTC ISO-8601",
+        "phase1": "DIRECT",
+        "source": "game.kickoffZulu; locked NCG manifest pending. Separate from launchedAt."
+      },
+      {
+        "index": 12,
+        "name": "gameLengthClock",
+        "type": "integer | null",
+        "unitOrMeaning": "elapsed seconds",
+        "phase1": "DIRECT",
+        "source": "game.glSeconds (elapsed seconds), distinct from football clock/master Zulu; retained engine behavior."
+      },
+      {
+        "index": 13,
+        "name": "network",
+        "type": "string | null",
+        "unitOrMeaning": "approved manifest",
+        "phase1": "DIRECT",
+        "source": "game.network from approved manifest; no inferred channel."
+      },
+      {
+        "index": 14,
+        "name": "weather",
+        "type": "object | null",
+        "unitOrMeaning": "public-safe weather",
+        "phase1": "DIRECT",
+        "source": "game.weather allowlist and source snapshot; freeze at launch; NCG venue/weather not yet supplied."
+      },
+      {
+        "index": 15,
+        "name": "week",
+        "type": "string | null",
+        "unitOrMeaning": "canonical phase",
+        "phase1": "BLOCKED",
+        "source": "Old adapter reads canonicalWeek; deployed QFG input has round but no canonicalWeek. Require explicit NCG canonical phase key, not a guessed week."
+      },
+      {
+        "index": 16,
+        "name": "lineScore",
+        "type": "object",
+        "unitOrMeaning": "period → [away,home] points",
+        "phase1": "DIRECT",
+        "source": "game.scores with both teams per period; validate period keys and scoring ledger separately."
+      },
+      {
+        "index": 17,
+        "name": "lastResolvedPlay",
+        "type": "object | null",
+        "unitOrMeaning": "last normalized play",
+        "phase1": "ADAPT",
+        "source": "Last normalized committed play, not game.lastPlay (which can be a control or timing message)."
+      }
+    ],
+    "teamStatistics": [
+      {
+        "index": 1,
+        "name": "totalPoints",
+        "type": "integer",
+        "unitOrMeaning": "points",
+        "phase1": "DIRECT",
+        "source": "Sum valid game.scores[period][team]; independent typed SIM score-ledger reconciliation; show authoritative score after correction."
+      },
+      {
+        "index": 2,
+        "name": "pointsByQuarter",
+        "type": "object",
+        "unitOrMeaning": "quarter → points",
+        "phase1": "DIRECT",
+        "source": "game.scores['1'…'4'][team]; explicit numeric quarter keys."
+      },
+      {
+        "index": 3,
+        "name": "pointsByOvertime",
+        "type": "object",
+        "unitOrMeaning": "OT period → points",
+        "phase1": "DIRECT",
+        "source": "game.scores['OT','2OT',…][team]; explicit OT keys."
+      },
+      {
+        "index": 4,
+        "name": "timeOfPossession",
+        "type": "integer | null",
+        "unitOrMeaning": "regulation football seconds",
+        "phase1": "DIRECT",
+        "source": "game.teamTopSeconds[team], regulation football seconds; do not allocate GL/breaks or fabricate OT TOP."
+      },
+      {
+        "index": 5,
+        "name": "offensiveSnaps",
+        "type": "integer | null",
+        "unitOrMeaning": "eligible resolved snap count",
+        "phase1": "ADAPT",
+        "source": "Count resolved eligible scrimmage snaps only (not teamPlayCount, which increments at generation). Define try exclusions."
+      },
+      {
+        "index": 6,
+        "name": "rushingAttempts",
+        "type": "integer | null",
+        "unitOrMeaning": "attempts",
+        "phase1": "ADAPT",
+        "source": "RUN/FUMBLE_LOST/SACK/KNEEL resolved scrimmage categories per retained college rules; exclude tries."
+      },
+      {
+        "index": 7,
+        "name": "rushingYards",
+        "type": "number | null",
+        "unitOrMeaning": "signed yards",
+        "phase1": "ADAPT",
+        "source": "Sum signed adjudicated rush/sack/kneel/fumble yards; bound goal line, OT series reset not a yardage endpoint."
+      },
+      {
+        "index": 8,
+        "name": "yardsPerRush",
+        "type": "number | null",
+        "unitOrMeaning": "yards/attempt",
+        "phase1": "ADAPT",
+        "source": "rushingYards / rushingAttempts; null when denominator zero."
+      },
+      {
+        "index": 9,
+        "name": "rushingTouchdowns",
+        "type": "integer | null",
+        "unitOrMeaning": "touchdowns",
+        "phase1": "ADAPT",
+        "source": "Eligible offensive rush TD count; exclude try points and defensive returns."
+      },
+      {
+        "index": 10,
+        "name": "passingAttempts",
+        "type": "integer | null",
+        "unitOrMeaning": "attempts",
+        "phase1": "ADAPT",
+        "source": "COMPLETE/INCOMPLETE/INTERCEPTION, exclude sacks and tries per retained convention."
+      },
+      {
+        "index": 11,
+        "name": "completions",
+        "type": "integer | null",
+        "unitOrMeaning": "completions",
+        "phase1": "ADAPT",
+        "source": "Eligible COMPLETE events only."
+      },
+      {
+        "index": 12,
+        "name": "completionPercentage",
+        "type": "number | null",
+        "unitOrMeaning": "percent 0–100",
+        "phase1": "ADAPT",
+        "source": "100 × completions / passingAttempts; null when zero attempts."
+      },
+      {
+        "index": 13,
+        "name": "passingYards",
+        "type": "number | null",
+        "unitOrMeaning": "yards",
+        "phase1": "ADAPT",
+        "source": "Sum credited completed-pass yards; cap at scoring goal line, exclude interception travel."
+      },
+      {
+        "index": 14,
+        "name": "yardsPerCompletion",
+        "type": "number | null",
+        "unitOrMeaning": "yards/completion",
+        "phase1": "ADAPT",
+        "source": "passingYards / completions; null when zero completions."
+      },
+      {
+        "index": 15,
+        "name": "interceptionsThrown",
+        "type": "integer | null",
+        "unitOrMeaning": "count",
+        "phase1": "ADAPT",
+        "source": "Count eligible INTERCEPTION events; defensive return separate; exclude tries under proposed standard."
+      },
+      {
+        "index": 16,
+        "name": "totalOffense",
+        "type": "number | null",
+        "unitOrMeaning": "yards",
+        "phase1": "ADAPT",
+        "source": "rushingYards + passingYards; no punt/FG/return mileage."
+      },
+      {
+        "index": 17,
+        "name": "yardsPerOffensivePlay",
+        "type": "number | null",
+        "unitOrMeaning": "yards/snap",
+        "phase1": "ADAPT",
+        "source": "totalOffense / offensiveSnaps; null zero snaps."
+      },
+      {
+        "index": 18,
+        "name": "firstDowns",
+        "type": "integer | null",
+        "unitOrMeaning": "count",
+        "phase1": "ADAPT",
+        "source": "Eligible converted scrimmage events, excluding giveaway/safety/TOD/tries; legacy includes eligible TD."
+      },
+      {
+        "index": 19,
+        "name": "thirdDownAttempts",
+        "type": "integer | null",
+        "unitOrMeaning": "attempts",
+        "phase1": "ADAPT",
+        "source": "Eligible scrimmage snaps with preSnap.down=3; do not count kicks/tries."
+      },
+      {
+        "index": 20,
+        "name": "thirdDownConversionsPercentage",
+        "type": "object | null",
+        "unitOrMeaning": "made/attempted/percentage",
+        "phase1": "ADAPT",
+        "source": "Made/attempted and 100 × made/attempted; null zero attempts."
+      },
+      {
+        "index": 21,
+        "name": "fourthDownAttempts",
+        "type": "integer | null",
+        "unitOrMeaning": "attempts",
+        "phase1": "ADAPT",
+        "source": "Eligible scrimmage snaps with preSnap.down=4; exclude punts/FG/tries."
+      },
+      {
+        "index": 22,
+        "name": "fourthDownConversionsPercentage",
+        "type": "object | null",
+        "unitOrMeaning": "made/attempted/percentage",
+        "phase1": "ADAPT",
+        "source": "Made/attempted and 100 × made/attempted; null zero attempts."
+      },
+      {
+        "index": 23,
+        "name": "fumblesLost",
+        "type": "integer | null",
+        "unitOrMeaning": "count",
+        "phase1": "ADAPT",
+        "source": "Count eligible FUMBLE_LOST category; not all possession changes."
+      },
+      {
+        "index": 24,
+        "name": "turnovers",
+        "type": "integer | null",
+        "unitOrMeaning": "giveaway count",
+        "phase1": "ADAPT",
+        "source": "Interceptions thrown + lost fumbles, excluding turnovers on downs from standard giveaway count; disclose rule."
+      },
+      {
+        "index": 25,
+        "name": "punts",
+        "type": "integer | null",
+        "unitOrMeaning": "count",
+        "phase1": "ADAPT",
+        "source": "Count resolved PUNT events, including touchback; not offensive snap."
+      },
+      {
+        "index": 26,
+        "name": "netPuntYards",
+        "type": "number | null",
+        "unitOrMeaning": "adjudicated displacement yards (proposed)",
+        "phase1": "BLOCKED",
+        "source": "5.1 sums raw generated punt yards; 48 generated at own 60 yields opponent own 20 (20 yards field displacement). Chairman must approve net definition before reporting touchbacks."
+      },
+      {
+        "index": 27,
+        "name": "scoringSummary",
+        "type": "array",
+        "unitOrMeaning": "typed score events",
+        "phase1": "ADAPT",
+        "source": "Typed scoring events only, reconcile period/team points and associated play IDs; include OT try/defensive scorers; exclude timing/commands."
+      }
+    ],
+    "playAttributes": [
+      {
+        "index": 1,
+        "name": "sequence",
+        "type": "integer",
+        "unitOrMeaning": "1-based resolved play ordinal within originating run",
+        "phase1": "ADAPT",
+        "source": "One-based normalized play ordinal from immutable run-aware journal; distinct from source event index."
+      },
+      {
+        "index": 2,
+        "name": "possessingTeam",
+        "type": "enum",
+        "unitOrMeaning": "acting away/home team",
+        "phase1": "DIRECT",
+        "source": "history.team = acting offense (0 away, 1 home); distinguish from scoringTeam."
+      },
+      {
+        "index": 3,
+        "name": "period",
+        "type": "string",
+        "unitOrMeaning": "source period 1–4/OT",
+        "phase1": "DIRECT",
+        "source": "history.period; canonical 1–4/OT labels; do not infer from state after subsequent play."
+      },
+      {
+        "index": 4,
+        "name": "resolutionClock",
+        "type": "integer",
+        "unitOrMeaning": "seconds remaining; OT untimed",
+        "phase1": "DIRECT",
+        "source": "history.clock in seconds; 0/untimed OT, not pre-snap clock."
+      },
+      {
+        "index": 5,
+        "name": "gameLengthTimestamp",
+        "type": "integer",
+        "unitOrMeaning": "elapsed GL seconds",
+        "phase1": "DIRECT",
+        "source": "history.gl seconds, resolution point; not wall timestamps."
+      },
+      {
+        "index": 6,
+        "name": "preDown",
+        "type": "integer",
+        "unitOrMeaning": "1–4",
+        "phase1": "DIRECT",
+        "source": "history.preSnap.down; OT TRY separate context."
+      },
+      {
+        "index": 7,
+        "name": "preDistance",
+        "type": "number",
+        "unitOrMeaning": "yards to gain",
+        "phase1": "DIRECT",
+        "source": "history.preSnap.distance; keep engine semantics."
+      },
+      {
+        "index": 8,
+        "name": "preFieldPosition",
+        "type": "number",
+        "unitOrMeaning": "offense-relative yards",
+        "phase1": "DIRECT",
+        "source": "history.preSnap.fieldPos, offense-relative yards."
+      },
+      {
+        "index": 9,
+        "name": "description",
+        "type": "string",
+        "unitOrMeaning": "exact source display text",
+        "phase1": "DIRECT",
+        "source": "history.desc; preserve as supplied by engine, allowlisted text."
+      },
+      {
+        "index": 10,
+        "name": "originalDescription",
+        "type": "string | null",
+        "unitOrMeaning": "known source original description",
+        "phase1": "ADAPT",
+        "source": "history.originalDescription if present, otherwise only known wrapper removal or exact original source text; do not fabricate in OT."
+      },
+      {
+        "index": 11,
+        "name": "rawYards",
+        "type": "number",
+        "unitOrMeaning": "generated yards",
+        "phase1": "DIRECT",
+        "source": "history.yards = generated signed yards, not necessarily credited offense or traveled punt distance."
+      },
+      {
+        "index": 12,
+        "name": "creditedYards",
+        "type": "number | null",
+        "unitOrMeaning": "signed credited offense yards",
+        "phase1": "ADAPT",
+        "source": "Derive from classified event, pre-snap spot and adjudication; OT re-spot/return and tries require explicit boundary capture, not next-series field."
+      },
+      {
+        "index": 13,
+        "name": "category",
+        "type": "enum",
+        "unitOrMeaning": "classified snap/kick/try",
+        "phase1": "ADAPT",
+        "source": "Explicit taxonomy: RUN, FUMBLE_LOST, SACK, KNEEL, COMPLETE, INCOMPLETE, INTERCEPTION, PUNT, FIELD_GOAL, EXTRA_POINT, TWO_POINT_TRY; separate outcome/ruling from category. Reject unknown."
+      },
+      {
+        "index": 14,
+        "name": "postPossession",
+        "type": "enum | null",
+        "unitOrMeaning": "next observed possession",
+        "phase1": "ADAPT",
+        "source": "history.adjudicated.possession; OT may already reflect next series/round; label checkpoint type."
+      },
+      {
+        "index": 15,
+        "name": "postFieldPosition",
+        "type": "number | null",
+        "unitOrMeaning": "next observed offense-relative yards",
+        "phase1": "ADAPT",
+        "source": "history.adjudicated.fieldPos; after turnover relative to new team; in OT may be next setup."
+      },
+      {
+        "index": 16,
+        "name": "postDownDistance",
+        "type": "object | null",
+        "unitOrMeaning": "next observable down/distance",
+        "phase1": "ADAPT",
+        "source": "history.adjudicated.down/distance; distinguish play-end from next-state setup in OT."
+      },
+      {
+        "index": 17,
+        "name": "pointsAwarded",
+        "type": "integer",
+        "unitOrMeaning": "points; linked scorer",
+        "phase1": "DIRECT",
+        "source": "history.adjudicated.points; add scoringTeam and link separate scoring ledger, never double count."
+      },
+      {
+        "index": 18,
+        "name": "scoreAfter",
+        "type": "array",
+        "unitOrMeaning": "away/home points",
+        "phase1": "DIRECT",
+        "source": "history.score away/home totals; verify running scoring prefix."
+      },
+      {
+        "index": 19,
+        "name": "ruling",
+        "type": "string | null",
+        "unitOrMeaning": "recognized ruling",
+        "phase1": "ADAPT",
+        "source": "history.ruling or null; regulation safety, TOD, punt touchback; OT PLAY/FG/TD/defensive TD/turnover/try; timing rulings separate."
+      },
+      {
+        "index": 20,
+        "name": "strategy",
+        "type": "string | null",
+        "unitOrMeaning": "source strategy",
+        "phase1": "DIRECT",
+        "source": "history.strategy; source enum, not inferred play-call intent."
+      },
+      {
+        "index": 21,
+        "name": "safetyFreeKick",
+        "type": "object | null",
+        "unitOrMeaning": "source abstracted safety free kick",
+        "phase1": "ADAPT",
+        "source": "history.freeKick in regulation safety; engine abstracts next possession at own 25; OT safety has different semantics, don't invent kickoff."
+      },
+      {
+        "index": 22,
+        "name": "weatherAdjustment",
+        "type": "object | null",
+        "unitOrMeaning": "public validated weather allowlist",
+        "phase1": "ADAPT",
+        "source": "history.weatherAudit allowlist; missing means no recorded adjustment, not fabricated effect; restrict public detail."
+      }
+    ],
+    "possessionFeatures": [
+      {
+        "index": 1,
+        "name": "livePossessionTracking",
+        "type": "object | null",
+        "unitOrMeaning": "current/historical drive/possession",
+        "phase1": "ADAPT",
+        "source": "Current committed possession + event boundaries; close drive on possession change, halftime, final and OT series/try transition; exact drive duration BLOCKED until measured."
+      },
+      {
+        "index": 2,
+        "name": "interactive100YardField",
+        "type": "object | null",
+        "unitOrMeaning": "fixed end zones and offensive field coordinates",
+        "phase1": "ADAPT",
+        "source": "Map offense-relative coordinates to fixed away-left/home-right end zones; before/after possession flips, goal-to-go, OT spot/try, untimed display. UI is pure presentation."
+      }
+    ],
+    "probabilityFeatures": [
+      {
+        "index": 1,
+        "name": "favoriteWinProbabilityChart",
+        "type": "object | null",
+        "unitOrMeaning": "fraction 0–1 and observation cursor",
+        "phase1": "BLOCKED",
+        "source": "Existing five-second illustrative model is uncalibrated, omits down/distance/TOs/observed efficiency and blocks live OT. Needs approved, calibrated observer, locked prior and immutable resolved-event observations."
+      }
+    ]
+  }
+}
