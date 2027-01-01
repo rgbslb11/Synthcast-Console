@@ -1,0 +1,96 @@
+{
+  "sourceRef": "decfa6da960b73bdec17b1b56b3be0573034eaec",
+  "scope": "Local exact-source fixtures; no live NCG integration or deployment; 1 intentional failing regression remains unresolved",
+  "count": 18,
+  "pass": 17,
+  "fail": 1,
+  "results": [
+    {
+      "name": "unlaunched GL and football clock held",
+      "status": "PASS"
+    },
+    {
+      "name": "live 1x clock lifecycle 600",
+      "status": "PASS",
+      "detail": {
+        "steps": 9403,
+        "regRunning": 2400,
+        "regHeld": 7000,
+        "breakSec": 5710,
+        "finalGL": 9403
+      }
+    },
+    {
+      "name": "live 1x clock lifecycle 900",
+      "status": "PASS",
+      "detail": {
+        "steps": 11479,
+        "regRunning": 3600,
+        "regHeld": 7876,
+        "breakSec": 5710,
+        "finalGL": 11479
+      }
+    },
+    {
+      "name": "commercial countdown holds scoreboard",
+      "status": "PASS"
+    },
+    {
+      "name": "halftime 27:30, second-half transition",
+      "status": "PASS"
+    },
+    {
+      "name": "operatorPaused freezes scoreboard and break, GL continues",
+      "status": "PASS"
+    },
+    {
+      "name": "delayed freezes scoreboard and break, GL continues",
+      "status": "PASS"
+    },
+    {
+      "name": "editing freezes scoreboard and break, GL continues",
+      "status": "PASS"
+    },
+    {
+      "name": "active edit cancel preserves advancing GL",
+      "status": "PASS"
+    },
+    {
+      "name": "project effective speed 1 during break",
+      "status": "PASS"
+    },
+    {
+      "name": "project effective speed 4 during break",
+      "status": "PASS"
+    },
+    {
+      "name": "project effective speed 10 during break",
+      "status": "PASS"
+    },
+    {
+      "name": "project effective speed 20 during break",
+      "status": "PASS"
+    },
+    {
+      "name": "project effective speed 50 during break",
+      "status": "PASS"
+    },
+    {
+      "name": "project paused at 50x uses unscaled GL",
+      "status": "PASS"
+    },
+    {
+      "name": "untimed OT intermission holds scoreboard and advances GL",
+      "status": "PASS"
+    },
+    {
+      "name": "final GL held in FINAL_PENDING",
+      "status": "PASS"
+    },
+    {
+      "name": "GL must remain stopped during a post-final edit",
+      "status": "FAIL",
+      "detail": "post-final EDIT + cancel inflated GL from 8000 to 8030\n\n8030 !== 8000\n"
+    }
+  ]
+}

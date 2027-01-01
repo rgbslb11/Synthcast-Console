@@ -17,6 +17,10 @@ Eight separately tracked functional areas:
 7. **Analysis:** score differential, remaining opportunities, recent eligible snaps/gain/efficiency, drive outcomes and probability changes; deterministic explanation from recorded event and approved model feature comparison, not inferred player intent or causal certainty.
 8. **Operations:** server version, heartbeat, commit revision, scheduler state, outbox/projection lag, command receipts, run audit, recovery, correction evidence and authorized export. Existing acceptance protections; QA_ONLY and production labels never conflated.
 
+### Authoritative live clock requirement
+
+Game Clock and Game Length are critical, not decorative readouts. Both must be bound to the same committed revision on Chairman and public surfaces; show source freshness and held/running status from authoritative lifecycle/timing evidence. GL is the original engine's synthetic game length, accelerated only under the retained AUTO speed semantics; separate from Master Zulu and football-clock time. Explicitly differentiate paused football clock from still-running GL in active play/TV/halftime/delay/edit. Final GL is required to remain frozen through post-final operations; P1 source defect and proposed NCG-only fix await approval (package 5). No browser simulation, unverified ticking, or hidden transition.
+
 ### Broadcast timing clocks — Chairman only
 
 Place two always-visible compact readouts directly below the main scoreboard/three-clock row, above field and controls. Keep both visible concurrently: **NEXT TV TIMEOUT** (football-clock time until the next eligible commercial window, not a guaranteed commercial start) and **TV RETURN / BREAK COUNTDOWN** (remaining engine break seconds). Display MM:SS in large tabular digits, source label beneath; no edit button. Stack or wrap inside the scoreboard on narrow screens without horizontal overflow.
