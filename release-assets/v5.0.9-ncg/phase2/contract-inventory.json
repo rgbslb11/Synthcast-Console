@@ -20,7 +20,8 @@
       "playAttributes": 22,
       "possessionFeatures": 2,
       "probabilityFeatures": 1
-    }
+    },
+    "chairmanBroadcastTimingReadouts": 2
   },
   "identity": {
     "environment": "QA|PROD",
@@ -696,5 +697,47 @@
         "source": "Existing five-second illustrative model is uncalibrated, omits down/distance/TOs/observed efficiency and blocks live OT. Needs approved, calibrated observer, locked prior and immutable resolved-event observations."
       }
     ]
+  },
+  "chairmanOnlyAdditions": {
+    "broadcastTiming": {
+      "source": "Same committed checkpoint and revision; derived read-only. See authoritative contract.",
+      "readouts": [
+        {
+          "name": "nextTvTimeout",
+          "unit": "football-clock seconds to eligibility; not guaranteed break start",
+          "fields": [
+            "status",
+            "secondsUntilWindow",
+            "slot",
+            "opensAtScoreboardSeconds",
+            "triggerKind",
+            "held"
+          ],
+          "status": [
+            "COUNTDOWN",
+            "ELIGIBLE_WAITING",
+            "TWO_MINUTE_DUE",
+            "NOT_APPLICABLE",
+            "BLOCKED"
+          ]
+        },
+        {
+          "name": "tvReturnBreakCountdown",
+          "unit": "synthetic engine break seconds remaining",
+          "fields": [
+            "status",
+            "remainingSeconds",
+            "label",
+            "held"
+          ],
+          "status": [
+            "ACTIVE",
+            "NO_ACTIVE_BREAK",
+            "NOT_APPLICABLE",
+            "BLOCKED"
+          ]
+        }
+      ]
+    }
   }
 }

@@ -61,6 +61,10 @@ Phase 3 after approval: implement local isolated NCG-only manifest/one game; sto
 
 All 12 production release gates remain NOT TESTED in Phase 2. Only narrow observation feasibility fixtures and static design checks are verified; no live/auth/database/load/production/browser test claimed. Phase 3 implementation authorization does not constitute Phase 8 production authorization.
 
+### Chairman broadcast timing QA additions (gates 1, 5, 6, 8, 9, 10)
+
+Verify both readouts against the exact committed 5.0.9 timing state, with 10:00 and 15:00 modes and every quarter/slot; check just before/at/after window threshold, first-unused eligible ordering, already-overdue slot, ineligible mid-drive, possession change, team timeout with deferred commercial, replay/review/injury when supplied by the engine path, two-minute (crossing during play and dead-ball runoff), missed/unconsumed slot, no more slots, quarter-end/halftime, OT setup, no break and final. Verify positive breakSeconds starts return countdown; compare each committed decrement at 1/4/10/20/50×, actual label, commercial end, pause/Delay/Edit freeze despite GL advance, exact resume and next-period transition only from engine. Assert repeated reads do not advance game, stale/reconnect reads never extrapolate, malformed source => BLOCKED, no public data exposure, no new event or command, no timing or engine changes, and both readouts visible without clipping at desktop/mobile sizes. QA NOT TESTED until actual implementation; static fixture is not operational.
+
 ## 5. Approval requested
 
 Approve dedicated QA and production topology **in principle**, pending quota/cost/current-doc verification and explicit provisioning authorization. Approve targets and fault/recovery/rollback plan; accept that all operational gates precede activation. If resources cannot support isolated projects, pause and present alternatives. No deployment or activation is authorized by this design package.
