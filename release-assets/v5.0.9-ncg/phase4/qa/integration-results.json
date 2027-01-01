@@ -1,0 +1,103 @@
+{
+  "scope": "Local QA only, Node SQLite WAL / HTTP loopback, not actual browser or deployment",
+  "passed": 14,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Unlaunched: 2 teams × 4 status metrics, 27 stats each, no fake WP, five engine source pins tested separately",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Scope, invalid commands, stale version, invalid quarter and QA acceptance denied",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Atomic rollback; launch, same idempotency replay, key collision",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "After commit lost receipt, recovery uses original idempotent result",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Committed history, read invariance, clocks, exact reconstruction across restart",
+      "status": "PASS",
+      "detail": {
+        "plays": 15,
+        "revision": 18,
+        "break": 11
+      }
+    },
+    {
+      "name": "Pause and delay freeze football and break while GL continues, resume checkpoint",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Clean edit freezes details; cancel restores exact pending state except GL",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Atomic tick fault no added plays / checkpoints",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Final clean engine comparison, complete persisted resolved records and 27 rollups",
+      "status": "PASS",
+      "detail": {
+        "plays": 128,
+        "gl": 8661,
+        "scores": [
+          35,
+          14
+        ],
+        "scoreSummaryStatus": [
+          "AVAILABLE",
+          "AVAILABLE"
+        ]
+      }
+    },
+    {
+      "name": "Final-origin edit GL frozen, lock/unlock, QA cannot accept",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Eight Chairman and six Public view renderers and model evidence, all SVG valid as strings",
+      "status": "PASS",
+      "detail": {
+        "chairman": 8,
+        "public": 6
+      }
+    },
+    {
+      "name": "HTTP auth, public read-only, same revision, strict cursor and token, 250 concurrent local reads",
+      "status": "PASS",
+      "detail": {
+        "localConcurrentGet": 250,
+        "p95ms": 2694,
+        "wallMs": 2860,
+        "qualification": "loopback burst, not hosted realtime/browser performance"
+      }
+    },
+    {
+      "name": "Restart preserves journal, fresh run identity, sticky material edit blocks detail and survives restart",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "HTTP command and independent 1-second scheduler; public receives identical committed scoreboard",
+      "status": "PASS",
+      "detail": {
+        "revision": 3,
+        "gl": 1
+      }
+    }
+  ]
+}

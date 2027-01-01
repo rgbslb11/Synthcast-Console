@@ -1,0 +1,10 @@
+import {mkdirSync,writeFileSync} from 'node:fs';import {join} from 'node:path';
+import {LocalStore,RELEASE,SESSION,GAME} from '../src/local-store.mjs';
+import {CHAIRMAN_VIEWS,renderView} from '../src/views.mjs';
+const dir=process.argv[2];if(!dir)throw Error('Specify destination');mkdirSync(dir,{recursive:true});
+const s=new LocalStore(),cmd=(command,payload={})=>s.command({releaseId:RELEASE,sessionId:SESSION,gameId:GAME,runId:s.head().game.runId,expectedRevision:s.head().revision,key:crypto.randomUUID(),command,payload});
+const pre=s.snapshot(true);await cmd('launch',{confirmed:true});await cmd('speed',{speed:50});
+let live;for(let i=0;i<200;i++){s.advance(1);const v=s.snapshot(true);if(v.plays.length>=35&&v.teamStatus.teams.every(t=>t.poise.value!==null)&&v.broadcastTiming.tvReturnBreakCountdown.remainingSeconds>30&&v.broadcastTiming.nextTvTimeout.secondsUntilWindow>0){live=v;break}}if(!live)throw Error('No suitable active break example');
+const chosen=[...live.plays].reverse().find(p=>p.category==='COMPLETE'&&p.creditedYards>=8&&p.creditedYards<=30&&!p.points&&p.reconstruction.annotation.alternatives.length>0)??[...live.plays].reverse().find(p=>p.reconstruction.annotation.alternatives.length>0);if(!chosen)throw Error('No selected demonstrated play');
+for(const [i,view] of CHAIRMAN_VIEWS.entries())writeFileSync(join(dir,String(i+1).padStart(2,'0')+'-'+view.replaceAll(' ','-')+'.svg'),renderView(view==='Pregame'?pre:live,view,{selected:chosen.seq,analysis:view==='Analysis'}));
+writeFileSync(join(dir,'metadata.json'),JSON.stringify({scope:'Exact shared SVG view renderer; QA committed engine fixtures; not browser screenshot',pregameRevision:pre.revision,liveRevision:live.revision,views:CHAIRMAN_VIEWS,liveScore:live.scoreboard.scores,clock:live.scoreboard.footballSeconds,gl:live.scoreboard.gameLengthSeconds,break:live.broadcastTiming.tvReturnBreakCountdown,selectedPlay:chosen.description},null,2));s.close();
