@@ -1,0 +1,3009 @@
+{
+  "baseline": "a3209c59d353541f064e9fe402f601d9f36a6f75",
+  "scope": "Local isolated stock-source + NCG candidate modules. No deployment, no actual DB or live UI.",
+  "passed": 18,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "clock: original defect, final-origin edit + cancel, cloned input preserved",
+      "status": "PASS",
+      "detail": {
+        "stockGL": 8030,
+        "ncgGL": 8000
+      }
+    },
+    {
+      "name": "clock: final-origin commit and locked/READY/FINAL cancel GL unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "clock: final edit persisted/recovered; malformed lineage and contaminated GL rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "clock: active edit, pause and delay retain existing semantics",
+      "status": "PASS"
+    },
+    {
+      "name": "clock: final state and unlaunched remain frozen; explicit reopened active progresses",
+      "status": "PASS"
+    },
+    {
+      "name": "broadcast: sample window and active break, all five speeds",
+      "status": "PASS"
+    },
+    {
+      "name": "broadcast: eligibility not commercial start, two-minute due, OT/halftime",
+      "status": "PASS"
+    },
+    {
+      "name": "status: pregame 2 teams x 4 indicators, locked ratings, launch baseline",
+      "status": "PASS"
+    },
+    {
+      "name": "status: workload, bench and exact recovery half-life, no inferred ratings",
+      "status": "PASS"
+    },
+    {
+      "name": "status: pressure sample, shrinkage and no double-count, momentum complement",
+      "status": "PASS"
+    },
+    {
+      "name": "status: small sample, cursor/gap/duplicate/conflict/invalid frame guards, correction",
+      "status": "PASS"
+    },
+    {
+      "name": "field: run 8 in bounds, three illustrative lanes, no invented assignment",
+      "status": "PASS"
+    },
+    {
+      "name": "field: pass 23 yards, six possible route families, home reversed direction",
+      "status": "PASS"
+    },
+    {
+      "name": "field: negative run, incomplete, unknown record fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "broadcast: every regular commercial window in 10- and 15-minute mode, malformed slots blocked",
+      "status": "PASS"
+    },
+    {
+      "name": "status: saturation, separate strength, workload does not count kicks/tries",
+      "status": "PASS"
+    },
+    {
+      "name": "paired complete games and metric ranges across two quarter modes, three strength pairings, 16 seeds each, plus 8 forced OT",
+      "status": "PASS",
+      "detail": {
+        "games": 104,
+        "matched": 104,
+        "forcedOT": 8,
+        "observedOT": 9,
+        "playFrames": 16581,
+        "recoveryFrames": 540780
+      }
+    },
+    {
+      "name": "speed and arbitrary chunk invariance including replayed status and schematic field evidence",
+      "status": "PASS",
+      "detail": {
+        "chunkCalls": 432
+      }
+    }
+  ],
+  "population": [
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 139,
+      "recovery": 5730,
+      "score": [
+        17,
+        38
+      ],
+      "gl": 9379,
+      "finalFatigue": [
+        11.79973741085213,
+        13.347632063372611
+      ],
+      "finalMomentum": [
+        31.372310369303403,
+        68.6276896306966
+      ],
+      "finalPoise": [
+        34.48275862068966,
+        65.51724137931035
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 144,
+      "recovery": 5520,
+      "score": [
+        20,
+        24
+      ],
+      "gl": 9330,
+      "finalFatigue": [
+        13.396632746856772,
+        14.476022253109841
+      ],
+      "finalMomentum": [
+        48.37203494193177,
+        51.62796505806823
+      ],
+      "finalPoise": [
+        42.42424242424242,
+        57.57575757575758
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 129,
+      "recovery": 5310,
+      "score": [
+        20,
+        7
+      ],
+      "gl": 8783,
+      "finalFatigue": [
+        14.401448008194459,
+        19.320663597612864
+      ],
+      "finalMomentum": [
+        56.837936047374605,
+        43.162063952625395
+      ],
+      "finalPoise": [
+        57.142857142857146,
+        42.857142857142854
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 141,
+      "recovery": 5310,
+      "score": [
+        20,
+        16
+      ],
+      "gl": 9024,
+      "finalFatigue": [
+        20.011900688612698,
+        14.60532594647264
+      ],
+      "finalMomentum": [
+        53.11114367610143,
+        46.88885632389857
+      ],
+      "finalPoise": [
+        47.5,
+        52.5
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 134,
+      "recovery": 5520,
+      "score": [
+        14,
+        21
+      ],
+      "gl": 9105,
+      "finalFatigue": [
+        19.424077287511345,
+        14.926244899380125
+      ],
+      "finalMomentum": [
+        15.326997429608724,
+        84.67300257039128
+      ],
+      "finalPoise": [
+        39.473684210526315,
+        60.526315789473685
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 143,
+      "recovery": 5520,
+      "score": [
+        13,
+        27
+      ],
+      "gl": 9326,
+      "finalFatigue": [
+        14.208548291557726,
+        15.461790744792115
+      ],
+      "finalMomentum": [
+        22.04116538022792,
+        77.95883461977208
+      ],
+      "finalPoise": [
+        48.38709677419355,
+        51.61290322580645
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 143,
+      "recovery": 5310,
+      "score": [
+        19,
+        38
+      ],
+      "gl": 9064,
+      "finalFatigue": [
+        12.846847399820904,
+        9.743894491642088
+      ],
+      "finalMomentum": [
+        50.053545096336826,
+        49.946454903663174
+      ],
+      "finalPoise": [
+        38.70967741935484,
+        61.29032258064516
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 130,
+      "recovery": 5520,
+      "score": [
+        14,
+        31
+      ],
+      "gl": 9007,
+      "finalFatigue": [
+        16.699707252986553,
+        12.723982401465562
+      ],
+      "finalMomentum": [
+        38.14688396246296,
+        61.85311603753704
+      ],
+      "finalPoise": [
+        40.74074074074074,
+        59.25925925925926
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 141,
+      "recovery": 5730,
+      "score": [
+        31,
+        41
+      ],
+      "gl": 9423,
+      "finalFatigue": [
+        13.847573663871032,
+        18.752111333060988
+      ],
+      "finalMomentum": [
+        76.22754854484589,
+        23.772451455154112
+      ],
+      "finalPoise": [
+        33.333333333333336,
+        66.66666666666667
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 138,
+      "recovery": 5520,
+      "score": [
+        31,
+        24
+      ],
+      "gl": 9289,
+      "finalFatigue": [
+        8.810495115047761,
+        11.600558444348982
+      ],
+      "finalMomentum": [
+        77.92496902611364,
+        22.075030973886356
+      ],
+      "finalPoise": [
+        56.52173913043478,
+        43.47826086956522
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 153,
+      "recovery": 5730,
+      "score": [
+        20,
+        23
+      ],
+      "gl": 9765,
+      "finalFatigue": [
+        22.42923446165084,
+        16.663849499990114
+      ],
+      "finalMomentum": [
+        52.53106982290634,
+        47.46893017709366
+      ],
+      "finalPoise": [
+        51.06382978723404,
+        48.93617021276596
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 141,
+      "recovery": 5520,
+      "score": [
+        7,
+        13
+      ],
+      "gl": 9329,
+      "finalFatigue": [
+        14.429729220043226,
+        10.826992027460177
+      ],
+      "finalMomentum": [
+        39.990530396477425,
+        60.009469603522575
+      ],
+      "finalPoise": [
+        41.02564102564103,
+        58.97435897435897
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 140,
+      "recovery": 5520,
+      "score": [
+        21,
+        17
+      ],
+      "gl": 9297,
+      "finalFatigue": [
+        21.69242979265017,
+        16.35205830361222
+      ],
+      "finalMomentum": [
+        39.06287436922346,
+        60.93712563077654
+      ],
+      "finalPoise": [
+        46.666666666666664,
+        53.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 139,
+      "recovery": 5520,
+      "score": [
+        37,
+        38
+      ],
+      "gl": 9176,
+      "finalFatigue": [
+        12.570327657248475,
+        16.92718106022138
+      ],
+      "finalMomentum": [
+        58.6876580884502,
+        41.3123419115498
+      ],
+      "finalPoise": [
+        47.05882352941177,
+        52.94117647058823
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 133,
+      "recovery": 5520,
+      "score": [
+        24,
+        14
+      ],
+      "gl": 9044,
+      "finalFatigue": [
+        19.755261459956856,
+        14.82068476839942
+      ],
+      "finalMomentum": [
+        36.02473524066285,
+        63.97526475933715
+      ],
+      "finalPoise": [
+        57.69230769230769,
+        42.30769230769231
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 145,
+      "recovery": 5310,
+      "score": [
+        23,
+        28
+      ],
+      "gl": 8984,
+      "finalFatigue": [
+        16.400453497952103,
+        22.03077065296325
+      ],
+      "finalMomentum": [
+        66.37301939920567,
+        33.626980600794326
+      ],
+      "finalPoise": [
+        54.76190476190476,
+        45.23809523809524
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 133,
+      "recovery": 5310,
+      "score": [
+        24,
+        9
+      ],
+      "gl": 8781,
+      "finalFatigue": [
+        11.339879991248628,
+        10.867512002832347
+      ],
+      "finalMomentum": [
+        92.39253970222592,
+        7.607460297774082
+      ],
+      "finalPoise": [
+        67.74193548387096,
+        32.25806451612903
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 128,
+      "recovery": 5310,
+      "score": [
+        31,
+        13
+      ],
+      "gl": 8734,
+      "finalFatigue": [
+        10.803367811886964,
+        14.086118240752231
+      ],
+      "finalMomentum": [
+        75.10629631880484,
+        24.893703681195163
+      ],
+      "finalPoise": [
+        66.66666666666667,
+        33.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 138,
+      "recovery": 5520,
+      "score": [
+        49,
+        21
+      ],
+      "gl": 9040,
+      "finalFatigue": [
+        20.662952476121188,
+        15.414967459442938
+      ],
+      "finalMomentum": [
+        19.01942065515288,
+        80.98057934484711
+      ],
+      "finalPoise": [
+        70.37037037037037,
+        29.62962962962963
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 133,
+      "recovery": 5730,
+      "score": [
+        24,
+        13
+      ],
+      "gl": 9215,
+      "finalFatigue": [
+        14.35561029937244,
+        10.508001887711103
+      ],
+      "finalMomentum": [
+        71.8467744702107,
+        28.153225529789296
+      ],
+      "finalPoise": [
+        45.16129032258065,
+        54.83870967741935
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 138,
+      "recovery": 5310,
+      "score": [
+        24,
+        17
+      ],
+      "gl": 8857,
+      "finalFatigue": [
+        11.532094138054871,
+        15.615902612718237
+      ],
+      "finalMomentum": [
+        63.03273073653955,
+        36.96726926346045
+      ],
+      "finalPoise": [
+        60.46511627906977,
+        39.53488372093023
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 126,
+      "recovery": 5730,
+      "score": [
+        21,
+        13
+      ],
+      "gl": 9181,
+      "finalFatigue": [
+        9.06261807329463,
+        11.855583785692982
+      ],
+      "finalMomentum": [
+        79.36166552201912,
+        20.638334477980877
+      ],
+      "finalPoise": [
+        60,
+        40
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 142,
+      "recovery": 5310,
+      "score": [
+        20,
+        34
+      ],
+      "gl": 9006,
+      "finalFatigue": [
+        11.349411340328707,
+        15.680649525315996
+      ],
+      "finalMomentum": [
+        35.58736933492092,
+        64.41263066507908
+      ],
+      "finalPoise": [
+        50,
+        50
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 130,
+      "recovery": 5520,
+      "score": [
+        10,
+        20
+      ],
+      "gl": 9129,
+      "finalFatigue": [
+        11.033286451913968,
+        8.40575594937728
+      ],
+      "finalMomentum": [
+        26.767331241958924,
+        73.23266875804107
+      ],
+      "finalPoise": [
+        45.16129032258065,
+        54.83870967741935
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 142,
+      "recovery": 5310,
+      "score": [
+        20,
+        31
+      ],
+      "gl": 9025,
+      "finalFatigue": [
+        11.58779946865711,
+        15.762600330761277
+      ],
+      "finalMomentum": [
+        59.718702546352986,
+        40.281297453647014
+      ],
+      "finalPoise": [
+        43.75,
+        56.25
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 147,
+      "recovery": 5520,
+      "score": [
+        38,
+        35
+      ],
+      "gl": 9312,
+      "finalFatigue": [
+        19.882557096486092,
+        14.710693153844195
+      ],
+      "finalMomentum": [
+        39.145106954437665,
+        60.854893045562335
+      ],
+      "finalPoise": [
+        59.25925925925926,
+        40.74074074074074
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 147,
+      "recovery": 5520,
+      "score": [
+        20,
+        14
+      ],
+      "gl": 9574,
+      "finalFatigue": [
+        14.54236177769222,
+        19.205106561962488
+      ],
+      "finalMomentum": [
+        68.9597870892546,
+        31.040212910745396
+      ],
+      "finalPoise": [
+        55.26315789473684,
+        44.73684210526316
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 140,
+      "recovery": 5520,
+      "score": [
+        24,
+        10
+      ],
+      "gl": 9176,
+      "finalFatigue": [
+        24.490829408095255,
+        18.472819042457047
+      ],
+      "finalMomentum": [
+        65.65033268586131,
+        34.349667314138685
+      ],
+      "finalPoise": [
+        56.666666666666664,
+        43.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 149,
+      "recovery": 5520,
+      "score": [
+        32,
+        10
+      ],
+      "gl": 9438,
+      "finalFatigue": [
+        16.94288283296249,
+        13.032112808122044
+      ],
+      "finalMomentum": [
+        42.31231929739165,
+        57.68768070260835
+      ],
+      "finalPoise": [
+        54.054054054054056,
+        45.945945945945944
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 142,
+      "recovery": 5520,
+      "score": [
+        31,
+        30
+      ],
+      "gl": 9565,
+      "finalFatigue": [
+        12.264679288305581,
+        15.991197943241907
+      ],
+      "finalMomentum": [
+        78.90979184824445,
+        21.090208151755547
+      ],
+      "finalPoise": [
+        53.333333333333336,
+        46.666666666666664
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 151,
+      "recovery": 5730,
+      "score": [
+        24,
+        17
+      ],
+      "gl": 9779,
+      "finalFatigue": [
+        18.154964884262032,
+        13.449932609475509
+      ],
+      "finalMomentum": [
+        77.04163849144143,
+        22.958361508558568
+      ],
+      "finalPoise": [
+        51.351351351351354,
+        48.648648648648646
+      ]
+    },
+    {
+      "q": 600,
+      "a": 93,
+      "b": 83,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 133,
+      "recovery": 5730,
+      "score": [
+        17,
+        24
+      ],
+      "gl": 9335,
+      "finalFatigue": [
+        13.47577716359557,
+        10.161172331564435
+      ],
+      "finalMomentum": [
+        37.15514294502986,
+        62.84485705497014
+      ],
+      "finalPoise": [
+        43.333333333333336,
+        56.666666666666664
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 134,
+      "recovery": 5520,
+      "score": [
+        27,
+        19
+      ],
+      "gl": 9146,
+      "finalFatigue": [
+        9.985678489038943,
+        13.033062215636397
+      ],
+      "finalMomentum": [
+        74.3350923862481,
+        25.664907613751893
+      ],
+      "finalPoise": [
+        53.333333333333336,
+        46.666666666666664
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 129,
+      "recovery": 5310,
+      "score": [
+        17,
+        27
+      ],
+      "gl": 8865,
+      "finalFatigue": [
+        13.289673146052557,
+        10.194811936592092
+      ],
+      "finalMomentum": [
+        24.89370368119516,
+        75.10629631880484
+      ],
+      "finalPoise": [
+        48.148148148148145,
+        51.851851851851855
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 130,
+      "recovery": 5730,
+      "score": [
+        17,
+        35
+      ],
+      "gl": 9266,
+      "finalFatigue": [
+        15.012286907632019,
+        11.118266446343778
+      ],
+      "finalMomentum": [
+        46.08755370964783,
+        53.91244629035217
+      ],
+      "finalPoise": [
+        40,
+        60
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 130,
+      "recovery": 5520,
+      "score": [
+        10,
+        34
+      ],
+      "gl": 8954,
+      "finalFatigue": [
+        9.97996281081134,
+        13.018968000250945
+      ],
+      "finalMomentum": [
+        28.153225529789296,
+        71.8467744702107
+      ],
+      "finalPoise": [
+        43.333333333333336,
+        56.666666666666664
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 131,
+      "recovery": 5730,
+      "score": [
+        16,
+        20
+      ],
+      "gl": 9243,
+      "finalFatigue": [
+        10.644095628606784,
+        8.023708114463554
+      ],
+      "finalMomentum": [
+        42.67910090868912,
+        57.32089909131088
+      ],
+      "finalPoise": [
+        36.666666666666664,
+        63.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 126,
+      "recovery": 5520,
+      "score": [
+        3,
+        31
+      ],
+      "gl": 8914,
+      "finalFatigue": [
+        11.562675581609827,
+        8.759428491662941
+      ],
+      "finalMomentum": [
+        22.668615024918225,
+        77.33138497508178
+      ],
+      "finalPoise": [
+        36,
+        64
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 137,
+      "recovery": 5100,
+      "score": [
+        24,
+        27
+      ],
+      "gl": 8386,
+      "finalFatigue": [
+        15.71244264374926,
+        12.285813953680309
+      ],
+      "finalMomentum": [
+        19.73968901909453,
+        80.26031098090547
+      ],
+      "finalPoise": [
+        34.883720930232556,
+        65.11627906976744
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 132,
+      "recovery": 5520,
+      "score": [
+        34,
+        19
+      ],
+      "gl": 9144,
+      "finalFatigue": [
+        11.895128195785578,
+        16.048189853325145
+      ],
+      "finalMomentum": [
+        51.76856769508261,
+        48.23143230491739
+      ],
+      "finalPoise": [
+        62.96296296296296,
+        37.03703703703704
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 151,
+      "recovery": 5310,
+      "score": [
+        24,
+        17
+      ],
+      "gl": 9131,
+      "finalFatigue": [
+        29.087712745612393,
+        21.756741071275254
+      ],
+      "finalMomentum": [
+        23.561277362931087,
+        76.4387226370689
+      ],
+      "finalPoise": [
+        47.916666666666664,
+        52.083333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 138,
+      "recovery": 5520,
+      "score": [
+        31,
+        24
+      ],
+      "gl": 9168,
+      "finalFatigue": [
+        18.688376770305474,
+        14.032294343134339
+      ],
+      "finalMomentum": [
+        32.053363491911256,
+        67.94663650808874
+      ],
+      "finalPoise": [
+        47.05882352941177,
+        52.94117647058823
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 134,
+      "recovery": 5730,
+      "score": [
+        0,
+        42
+      ],
+      "gl": 9338,
+      "finalFatigue": [
+        11.433205868347379,
+        10.762348357416373
+      ],
+      "finalMomentum": [
+        21.884115613380477,
+        78.11588438661953
+      ],
+      "finalPoise": [
+        38.888888888888886,
+        61.111111111111114
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 134,
+      "recovery": 5100,
+      "score": [
+        10,
+        17
+      ],
+      "gl": 8670,
+      "finalFatigue": [
+        11.596028606005833,
+        15.786083637604744
+      ],
+      "finalMomentum": [
+        45.25483526564928,
+        54.74516473435072
+      ],
+      "finalPoise": [
+        51.282051282051285,
+        48.717948717948715
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 137,
+      "recovery": 5730,
+      "score": [
+        10,
+        29
+      ],
+      "gl": 9580,
+      "finalFatigue": [
+        16.414196585226456,
+        12.663503901724829
+      ],
+      "finalMomentum": [
+        35.5380229875652,
+        64.4619770124348
+      ],
+      "finalPoise": [
+        43.75,
+        56.25
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 143,
+      "recovery": 5730,
+      "score": [
+        6,
+        24
+      ],
+      "gl": 9567,
+      "finalFatigue": [
+        11.67007837574691,
+        8.790110152450419
+      ],
+      "finalMomentum": [
+        29.564770657830547,
+        70.43522934216945
+      ],
+      "finalPoise": [
+        53.84615384615385,
+        46.15384615384615
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 130,
+      "recovery": 5310,
+      "score": [
+        7,
+        27
+      ],
+      "gl": 8768,
+      "finalFatigue": [
+        15.027867671049872,
+        11.419144689587457
+      ],
+      "finalMomentum": [
+        33.344519763184906,
+        66.6554802368151
+      ],
+      "finalPoise": [
+        46.666666666666664,
+        53.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 83,
+      "b": 93,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 136,
+      "recovery": 5730,
+      "score": [
+        20,
+        14
+      ],
+      "gl": 9362,
+      "finalFatigue": [
+        15.164582786621352,
+        11.128144479020124
+      ],
+      "finalMomentum": [
+        72.2211920472842,
+        27.778807952715795
+      ],
+      "finalPoise": [
+        52.77777777777778,
+        47.22222222222222
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 202,
+      "recovery": 5730,
+      "score": [
+        25,
+        45
+      ],
+      "gl": 11008,
+      "finalFatigue": [
+        17.665375322679644,
+        24.296096793423366
+      ],
+      "finalMomentum": [
+        40.60001162305232,
+        59.39998837694768
+      ],
+      "finalPoise": [
+        43.18181818181818,
+        56.81818181818182
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 204,
+      "recovery": 5730,
+      "score": [
+        20,
+        38
+      ],
+      "gl": 11236,
+      "finalFatigue": [
+        17.645083317137697,
+        14.785303476614496
+      ],
+      "finalMomentum": [
+        11.2176644151263,
+        88.78233558487369
+      ],
+      "finalPoise": [
+        47.5,
+        52.5
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 203,
+      "recovery": 5520,
+      "score": [
+        33,
+        23
+      ],
+      "gl": 10729,
+      "finalFatigue": [
+        28.922435950993382,
+        21.50027196678597
+      ],
+      "finalMomentum": [
+        34.595422227640675,
+        65.40457777235932
+      ],
+      "finalPoise": [
+        59.09090909090909,
+        40.90909090909091
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 205,
+      "recovery": 5730,
+      "score": [
+        28,
+        34
+      ],
+      "gl": 11180,
+      "finalFatigue": [
+        24.72008812717361,
+        19.402697875848872
+      ],
+      "finalMomentum": [
+        59.2666430652926,
+        40.7333569347074
+      ],
+      "finalPoise": [
+        38.775510204081634,
+        61.224489795918366
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 199,
+      "recovery": 5730,
+      "score": [
+        21,
+        23
+      ],
+      "gl": 11004,
+      "finalFatigue": [
+        25.4080202215562,
+        18.973663678560364
+      ],
+      "finalMomentum": [
+        21.977488251467104,
+        78.02251174853289
+      ],
+      "finalPoise": [
+        51.92307692307692,
+        48.07692307692308
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 206,
+      "recovery": 5730,
+      "score": [
+        30,
+        33
+      ],
+      "gl": 11226,
+      "finalFatigue": [
+        14.540277984414585,
+        19.863203069927675
+      ],
+      "finalMomentum": [
+        88.14601393403603,
+        11.853986065963966
+      ],
+      "finalPoise": [
+        55.55555555555556,
+        44.44444444444444
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 196,
+      "recovery": 5730,
+      "score": [
+        31,
+        41
+      ],
+      "gl": 10799,
+      "finalFatigue": [
+        17.123966599001683,
+        19.31861850329633
+      ],
+      "finalMomentum": [
+        42.66738214930586,
+        57.33261785069414
+      ],
+      "finalPoise": [
+        47.72727272727273,
+        52.27272727272727
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 198,
+      "recovery": 5520,
+      "score": [
+        38,
+        31
+      ],
+      "gl": 10529,
+      "finalFatigue": [
+        23.707886182685908,
+        21.142371642978137
+      ],
+      "finalMomentum": [
+        60.910598206143675,
+        39.089401793856325
+      ],
+      "finalPoise": [
+        59.57446808510638,
+        40.42553191489362
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        38,
+        33
+      ],
+      "gl": 11151,
+      "finalFatigue": [
+        25.332617589176394,
+        18.677773239030216
+      ],
+      "finalMomentum": [
+        44.13191035051254,
+        55.86808964948746
+      ],
+      "finalPoise": [
+        50.943396226415096,
+        49.056603773584904
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 203,
+      "recovery": 5730,
+      "score": [
+        38,
+        31
+      ],
+      "gl": 10945,
+      "finalFatigue": [
+        15.671027667454506,
+        16.74765659130932
+      ],
+      "finalMomentum": [
+        66.287637713367,
+        33.712362286632995
+      ],
+      "finalPoise": [
+        55.81395348837209,
+        44.18604651162791
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 228,
+      "recovery": 5730,
+      "score": [
+        27,
+        30
+      ],
+      "gl": 11817,
+      "finalFatigue": [
+        24.662581527340702,
+        20.716542425031186
+      ],
+      "finalMomentum": [
+        30.433810801598824,
+        69.56618919840118
+      ],
+      "finalPoise": [
+        45.90163934426229,
+        54.09836065573771
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        35,
+        28
+      ],
+      "gl": 11317,
+      "finalFatigue": [
+        14.126631439428198,
+        17.942040810249306
+      ],
+      "finalMomentum": [
+        57.54456534903471,
+        42.45543465096529
+      ],
+      "finalPoise": [
+        52.94117647058823,
+        47.05882352941177
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 201,
+      "recovery": 5730,
+      "score": [
+        42,
+        27
+      ],
+      "gl": 11107,
+      "finalFatigue": [
+        16.627655006562225,
+        22.264240267437984
+      ],
+      "finalMomentum": [
+        53.140216348655706,
+        46.859783651344294
+      ],
+      "finalPoise": [
+        48.83720930232558,
+        51.16279069767442
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 196,
+      "recovery": 5730,
+      "score": [
+        27,
+        34
+      ],
+      "gl": 10969,
+      "finalFatigue": [
+        13.680154486734565,
+        16.63613129569905
+      ],
+      "finalMomentum": [
+        40.42932657997516,
+        59.57067342002484
+      ],
+      "finalPoise": [
+        45.45454545454545,
+        54.54545454545455
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 201,
+      "recovery": 5730,
+      "score": [
+        40,
+        38
+      ],
+      "gl": 10962,
+      "finalFatigue": [
+        17.56221125653487,
+        23.460899144886834
+      ],
+      "finalMomentum": [
+        65.51888897108066,
+        34.481111028919344
+      ],
+      "finalPoise": [
+        48.97959183673469,
+        51.02040816326531
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 204,
+      "recovery": 5730,
+      "score": [
+        33,
+        41
+      ],
+      "gl": 11123,
+      "finalFatigue": [
+        16.13258352951037,
+        22.00535705777883
+      ],
+      "finalMomentum": [
+        42.83889592605665,
+        57.16110407394335
+      ],
+      "finalPoise": [
+        39.583333333333336,
+        60.416666666666664
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 198,
+      "recovery": 5730,
+      "score": [
+        45,
+        27
+      ],
+      "gl": 10871,
+      "finalFatigue": [
+        17.853935841847388,
+        23.758368254276164
+      ],
+      "finalMomentum": [
+        42.60453037869751,
+        57.39546962130249
+      ],
+      "finalPoise": [
+        67.56756756756756,
+        32.432432432432435
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 201,
+      "recovery": 5730,
+      "score": [
+        59,
+        17
+      ],
+      "gl": 11065,
+      "finalFatigue": [
+        19.44151415895451,
+        25.761306603614212
+      ],
+      "finalMomentum": [
+        86.68035380989282,
+        13.319646190107179
+      ],
+      "finalPoise": [
+        63.1578947368421,
+        36.8421052631579
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 195,
+      "recovery": 5730,
+      "score": [
+        59,
+        38
+      ],
+      "gl": 10915,
+      "finalFatigue": [
+        16.32723813926613,
+        22.188096517071006
+      ],
+      "finalMomentum": [
+        33.724501970980846,
+        66.27549802901916
+      ],
+      "finalPoise": [
+        52.63157894736842,
+        47.36842105263158
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 200,
+      "recovery": 5730,
+      "score": [
+        55,
+        17
+      ],
+      "gl": 10883,
+      "finalFatigue": [
+        16.25929153689752,
+        21.68871810574647
+      ],
+      "finalMomentum": [
+        76.42530149225828,
+        23.574698507741715
+      ],
+      "finalPoise": [
+        59.09090909090909,
+        40.90909090909091
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 194,
+      "recovery": 5730,
+      "score": [
+        14,
+        10
+      ],
+      "gl": 10953,
+      "finalFatigue": [
+        12.150406581622608,
+        16.21862566198828
+      ],
+      "finalMomentum": [
+        73.76319813452312,
+        26.236801865476878
+      ],
+      "finalPoise": [
+        51.16279069767442,
+        48.83720930232558
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 211,
+      "recovery": 5730,
+      "score": [
+        59,
+        16
+      ],
+      "gl": 11256,
+      "finalFatigue": [
+        25.926786958472736,
+        19.939854335791498
+      ],
+      "finalMomentum": [
+        27.375863615119574,
+        72.62413638488043
+      ],
+      "finalPoise": [
+        57.142857142857146,
+        42.857142857142854
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 195,
+      "recovery": 5730,
+      "score": [
+        45,
+        37
+      ],
+      "gl": 10871,
+      "finalFatigue": [
+        19.620622412549793,
+        17.50836807771811
+      ],
+      "finalMomentum": [
+        49.784739563798475,
+        50.215260436201525
+      ],
+      "finalPoise": [
+        48.07692307692308,
+        51.92307692307692
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        20,
+        30
+      ],
+      "gl": 11201,
+      "finalFatigue": [
+        23.28393310353574,
+        30.835899590057988
+      ],
+      "finalMomentum": [
+        35.11346690061167,
+        64.88653309938833
+      ],
+      "finalPoise": [
+        48.93617021276596,
+        51.06382978723404
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 203,
+      "recovery": 5730,
+      "score": [
+        17,
+        45
+      ],
+      "gl": 11158,
+      "finalFatigue": [
+        18.617997658288147,
+        14.085741620456567
+      ],
+      "finalMomentum": [
+        32.46659263856702,
+        67.53340736143298
+      ],
+      "finalPoise": [
+        43.75,
+        56.25
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 202,
+      "recovery": 5520,
+      "score": [
+        48,
+        16
+      ],
+      "gl": 10841,
+      "finalFatigue": [
+        17.222010589089525,
+        19.133745713449137
+      ],
+      "finalMomentum": [
+        75.57784281054504,
+        24.422157189454964
+      ],
+      "finalPoise": [
+        60.97560975609756,
+        39.02439024390244
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 219,
+      "recovery": 5730,
+      "score": [
+        27,
+        31
+      ],
+      "gl": 11410,
+      "finalFatigue": [
+        17.907523112410225,
+        23.641496473115925
+      ],
+      "finalMomentum": [
+        31.39079310200048,
+        68.60920689799951
+      ],
+      "finalPoise": [
+        44.067796610169495,
+        55.932203389830505
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 196,
+      "recovery": 5730,
+      "score": [
+        34,
+        24
+      ],
+      "gl": 11010,
+      "finalFatigue": [
+        12.80266702119955,
+        14.71718923533616
+      ],
+      "finalMomentum": [
+        71.39797671875641,
+        28.60202328124359
+      ],
+      "finalPoise": [
+        50,
+        50
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 207,
+      "recovery": 5730,
+      "score": [
+        25,
+        23
+      ],
+      "gl": 11201,
+      "finalFatigue": [
+        23.125792565686933,
+        16.774509470688322
+      ],
+      "finalMomentum": [
+        75.37075883534156,
+        24.62924116465844
+      ],
+      "finalPoise": [
+        54.716981132075475,
+        45.283018867924525
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        48,
+        41
+      ],
+      "gl": 11060,
+      "finalFatigue": [
+        20.138336355412306,
+        23.056114613914243
+      ],
+      "finalMomentum": [
+        79.21399662955795,
+        20.786003370442046
+      ],
+      "finalPoise": [
+        53.84615384615385,
+        46.15384615384615
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 214,
+      "recovery": 5730,
+      "score": [
+        41,
+        24
+      ],
+      "gl": 11435,
+      "finalFatigue": [
+        15.238862226978029,
+        19.241218286686685
+      ],
+      "finalMomentum": [
+        56.99528867297509,
+        43.00471132702491
+      ],
+      "finalPoise": [
+        51.16279069767442,
+        48.83720930232558
+      ]
+    },
+    {
+      "q": 900,
+      "a": 93,
+      "b": 83,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 212,
+      "recovery": 5730,
+      "score": [
+        44,
+        18
+      ],
+      "gl": 11421,
+      "finalFatigue": [
+        17.652948778893567,
+        20.684263784578434
+      ],
+      "finalMomentum": [
+        57.740491860557896,
+        42.259508139442104
+      ],
+      "finalPoise": [
+        50,
+        50
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 1,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 202,
+      "recovery": 5730,
+      "score": [
+        34,
+        27
+      ],
+      "gl": 11049,
+      "finalFatigue": [
+        22.26544521173834,
+        16.256589180562987
+      ],
+      "finalMomentum": [
+        82.54852981138,
+        17.451470188619993
+      ],
+      "finalPoise": [
+        48.93617021276596,
+        51.06382978723404
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 2,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 209,
+      "recovery": 5730,
+      "score": [
+        31,
+        73
+      ],
+      "gl": 11259,
+      "finalFatigue": [
+        18.868484631413335,
+        20.842591986938753
+      ],
+      "finalMomentum": [
+        79.95806084982364,
+        20.04193915017636
+      ],
+      "finalPoise": [
+        46.15384615384615,
+        53.84615384615385
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 3,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 202,
+      "recovery": 5730,
+      "score": [
+        41,
+        38
+      ],
+      "gl": 10979,
+      "finalFatigue": [
+        25.925087275868464,
+        19.339510875675398
+      ],
+      "finalMomentum": [
+        47.410326801759396,
+        52.589673198240604
+      ],
+      "finalPoise": [
+        52.17391304347826,
+        47.82608695652174
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 4,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 191,
+      "recovery": 5730,
+      "score": [
+        20,
+        48
+      ],
+      "gl": 10762,
+      "finalFatigue": [
+        17.016600379511008,
+        19.861508451405385
+      ],
+      "finalMomentum": [
+        19.488194793346075,
+        80.51180520665392
+      ],
+      "finalPoise": [
+        43.18181818181818,
+        56.81818181818182
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 5,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 207,
+      "recovery": 5730,
+      "score": [
+        38,
+        41
+      ],
+      "gl": 11128,
+      "finalFatigue": [
+        18.848714364127815,
+        21.733595019615116
+      ],
+      "finalMomentum": [
+        42.610943367956395,
+        57.389056632043605
+      ],
+      "finalPoise": [
+        51.851851851851855,
+        48.148148148148145
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 6,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        12,
+        38
+      ],
+      "gl": 11132,
+      "finalFatigue": [
+        23.41049812183514,
+        17.450982238313216
+      ],
+      "finalMomentum": [
+        28.641216353010186,
+        71.35878364698982
+      ],
+      "finalPoise": [
+        38.46153846153846,
+        61.53846153846154
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 7,
+      "forcedOT": false,
+      "match": true,
+      "ot": true,
+      "plays": 224,
+      "recovery": 5970,
+      "score": [
+        44,
+        47
+      ],
+      "gl": 11793,
+      "finalFatigue": [
+        22.080551331990733,
+        26.877160948858776
+      ],
+      "finalMomentum": [
+        18.40860641594674,
+        81.59139358405326
+      ],
+      "finalPoise": [
+        43.037974683544306,
+        56.962025316455694
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 8,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 200,
+      "recovery": 5730,
+      "score": [
+        48,
+        30
+      ],
+      "gl": 11032,
+      "finalFatigue": [
+        16.842599663082026,
+        17.506254402131223
+      ],
+      "finalMomentum": [
+        64.97131604306375,
+        35.02868395693625
+      ],
+      "finalPoise": [
+        57.89473684210526,
+        42.10526315789474
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 9,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 209,
+      "recovery": 5730,
+      "score": [
+        31,
+        38
+      ],
+      "gl": 11263,
+      "finalFatigue": [
+        18.599307794313116,
+        25.29773634982516
+      ],
+      "finalMomentum": [
+        59.0640067136861,
+        40.9359932863139
+      ],
+      "finalPoise": [
+        45.23809523809524,
+        54.76190476190476
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 10,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 201,
+      "recovery": 5730,
+      "score": [
+        17,
+        50
+      ],
+      "gl": 10948,
+      "finalFatigue": [
+        19.99237212692063,
+        20.251714508482547
+      ],
+      "finalMomentum": [
+        26.98746364848856,
+        73.01253635151144
+      ],
+      "finalPoise": [
+        35.714285714285715,
+        64.28571428571429
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 11,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 217,
+      "recovery": 5730,
+      "score": [
+        20,
+        42
+      ],
+      "gl": 11351,
+      "finalFatigue": [
+        25.542391519026225,
+        34.42751538899485
+      ],
+      "finalMomentum": [
+        32.37158860729745,
+        67.62841139270256
+      ],
+      "finalPoise": [
+        47.16981132075472,
+        52.83018867924528
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 12,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 205,
+      "recovery": 5730,
+      "score": [
+        31,
+        34
+      ],
+      "gl": 11121,
+      "finalFatigue": [
+        16.304979670901258,
+        22.32205618722647
+      ],
+      "finalMomentum": [
+        34.71507303360711,
+        65.28492696639289
+      ],
+      "finalPoise": [
+        53.06122448979592,
+        46.93877551020408
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 13,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 208,
+      "recovery": 5730,
+      "score": [
+        30,
+        31
+      ],
+      "gl": 11297,
+      "finalFatigue": [
+        23.304118415655072,
+        17.501456368726977
+      ],
+      "finalMomentum": [
+        27.089922694305415,
+        72.91007730569459
+      ],
+      "finalPoise": [
+        48.214285714285715,
+        51.785714285714285
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 14,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 210,
+      "recovery": 5730,
+      "score": [
+        13,
+        41
+      ],
+      "gl": 11201,
+      "finalFatigue": [
+        20.079351981598258,
+        27.210178906597434
+      ],
+      "finalMomentum": [
+        37.73507234706089,
+        62.26492765293911
+      ],
+      "finalPoise": [
+        45.23809523809524,
+        54.76190476190476
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 15,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 203,
+      "recovery": 5730,
+      "score": [
+        24,
+        41
+      ],
+      "gl": 11019,
+      "finalFatigue": [
+        19.61758350667857,
+        16.502636016145928
+      ],
+      "finalMomentum": [
+        43.00471132702491,
+        56.99528867297509
+      ],
+      "finalPoise": [
+        47.916666666666664,
+        52.083333333333336
+      ]
+    },
+    {
+      "q": 900,
+      "a": 83,
+      "b": 93,
+      "seed": 16,
+      "forcedOT": false,
+      "match": true,
+      "ot": false,
+      "plays": 206,
+      "recovery": 5730,
+      "score": [
+        15,
+        47
+      ],
+      "gl": 11270,
+      "finalFatigue": [
+        23.619372675846517,
+        17.746078683962846
+      ],
+      "finalMomentum": [
+        43.81101195787302,
+        56.18898804212698
+      ],
+      "finalPoise": [
+        45.23809523809524,
+        54.76190476190476
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 1,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 23,
+      "recovery": 240,
+      "score": [
+        10,
+        13
+      ],
+      "gl": 890,
+      "finalFatigue": [
+        11.695525367839865,
+        9.320960633140775
+      ],
+      "finalMomentum": [
+        45.720069717960996,
+        54.279930282039004
+      ],
+      "finalPoise": [
+        51.851851851851855,
+        48.148148148148145
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 2,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 8,
+      "recovery": 180,
+      "score": [
+        6,
+        3
+      ],
+      "gl": 400,
+      "finalFatigue": [
+        4.1,
+        5.3
+      ],
+      "finalMomentum": [
+        68.82892336904942,
+        31.17107663095058
+      ],
+      "finalPoise": [
+        66.66666666666667,
+        33.333333333333336
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 3,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 22,
+      "recovery": 240,
+      "score": [
+        15,
+        13
+      ],
+      "gl": 855,
+      "finalFatigue": [
+        12.603993624677578,
+        9.444624342450288
+      ],
+      "finalMomentum": [
+        56.91753007447633,
+        43.08246992552367
+      ],
+      "finalPoise": [
+        53.84615384615385,
+        46.15384615384615
+      ]
+    },
+    {
+      "q": 600,
+      "a": 85,
+      "b": 85,
+      "seed": 4,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 22,
+      "recovery": 240,
+      "score": [
+        9,
+        11
+      ],
+      "gl": 857,
+      "finalFatigue": [
+        8.297032715171943,
+        10.452672581380973
+      ],
+      "finalMomentum": [
+        46.66632678893614,
+        53.33367321106386
+      ],
+      "finalPoise": [
+        50,
+        50
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 1,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 23,
+      "recovery": 240,
+      "score": [
+        10,
+        13
+      ],
+      "gl": 890,
+      "finalFatigue": [
+        11.695525367839865,
+        9.320960633140775
+      ],
+      "finalMomentum": [
+        45.720069717960996,
+        54.279930282039004
+      ],
+      "finalPoise": [
+        51.851851851851855,
+        48.148148148148145
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 2,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 8,
+      "recovery": 180,
+      "score": [
+        6,
+        3
+      ],
+      "gl": 400,
+      "finalFatigue": [
+        4.1,
+        5.3
+      ],
+      "finalMomentum": [
+        68.82892336904942,
+        31.17107663095058
+      ],
+      "finalPoise": [
+        66.66666666666667,
+        33.333333333333336
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 3,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 22,
+      "recovery": 240,
+      "score": [
+        15,
+        13
+      ],
+      "gl": 855,
+      "finalFatigue": [
+        12.603993624677578,
+        9.444624342450288
+      ],
+      "finalMomentum": [
+        56.91753007447633,
+        43.08246992552367
+      ],
+      "finalPoise": [
+        53.84615384615385,
+        46.15384615384615
+      ]
+    },
+    {
+      "q": 900,
+      "a": 85,
+      "b": 85,
+      "seed": 4,
+      "forcedOT": true,
+      "match": true,
+      "ot": true,
+      "plays": 22,
+      "recovery": 240,
+      "score": [
+        9,
+        11
+      ],
+      "gl": 857,
+      "finalFatigue": [
+        8.297032715171943,
+        10.452672581380973
+      ],
+      "finalMomentum": [
+        46.66632678893614,
+        53.33367321106386
+      ],
+      "finalPoise": [
+        50,
+        50
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+import {writeFileSync} from 'node:fs';
+import * as E from '../../../v5.0.9/backend/runtime/engine.mjs';
+import {projectNcgDraft,clockProjection} from '../src/clock-and-frame-driver.mjs';
+import {initialStatus,applyCommittedFrame,teamStatusView} from '../src/team-status.mjs';
+const g=E.initialGame({id:'QA-NCG-REVIEW',away:'QA Away',home:'QA Home',gameType:'PLAYOFF',neutral:true});
+g.seedHex='00000000000000000000000000000016';g.rngState=E.seedWords(g.seedHex,g.id);g.awayPower={overall:93,offense:94,defense:92};g.homePower={overall:88,offense:87,defense:89};g.powerReady=true;g.qaOnly=true;
+let s=initialStatus({sessionId:'qa-review',gameId:g.id,runId:g.runId,teams:[{id:'QA Away',...g.awayPower},{id:'QA Home',...g.homePower}]});
+const pre={label:'Pregame QA fixture',score:[0,0],period:'1',clocks:clockProjection(g),status:teamStatusView(s)};
+g.lifecycle='ACTIVE';g.activity='LIVE';g.auto=true;E.ensureOpeningToss(g);
+const r=projectNcgDraft(g,3300);
+for(const f of r.frames)s=applyCommittedFrame(s,{sessionId:s.sessionId,gameId:s.gameId,runId:s.runId,frameSequence:s.cursor+1,sourceRevision:s.cursor+1,committed:true,frame:f});
+const live={label:'In-game QA fixture',score:[E.total(r.draft,0),E.total(r.draft,1)],period:r.draft.activePeriod,clocks:clockProjection(r.draft),status:teamStatusView(s,{launched:true})};
+writeFileSync(new URL('../design/status-fixture.mjs',import.meta.url),'// Generated local QA fixture; no official game, no live connection.\nexport default '+JSON.stringify([pre,live],null,2)+';\n');
